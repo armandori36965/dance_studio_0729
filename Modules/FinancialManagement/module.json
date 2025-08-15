@@ -1,0 +1,11 @@
+{
+    "name": "FinancialManagement",
+    "alias": "financialmanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FinancialManagement\\Providers\\FinancialManagementServiceProvider"
+    ],
+    "files": []
+}

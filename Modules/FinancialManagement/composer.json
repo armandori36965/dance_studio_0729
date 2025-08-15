@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/financialmanagement",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\FinancialManagement\\": "app/",
+            "Modules\\FinancialManagement\\Database\\Factories\\": "database/factories/",
+            "Modules\\FinancialManagement\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\FinancialManagement\\Tests\\": "tests/"
+        }
+    }
+}

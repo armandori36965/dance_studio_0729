@@ -1,0 +1,188 @@
+<?php
+
+namespace Modules\UserManagement\Providers;
+
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\ServiceProvider;
+use Modules\UserManagement\Application\Commands\CreateUserCommand;
+use Modules\UserManagement\Application\Commands\UpdateUserCommand;
+use Modules\UserManagement\Application\Commands\DeleteUserCommand;
+use Modules\UserManagement\Application\Commands\AssignRoleCommand;
+use Modules\UserManagement\Application\Queries\GetUserQuery;
+use Modules\UserManagement\Application\Queries\ListUsersQuery;
+use Modules\UserManagement\Application\CommandHandlers\CreateUserCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\UpdateUserCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\DeleteUserCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\AssignRoleCommandHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetUserQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\ListUsersQueryHandler;
+use Modules\UserManagement\Domain\Repositories\UserRepositoryInterface;
+use Modules\UserManagement\Domain\Repositories\RoleRepositoryInterface;
+use Modules\UserManagement\Domain\Services\UserValidationService;
+use Modules\UserManagement\Infrastructure\Repositories\EloquentUserRepository;
+use Modules\UserManagement\Infrastructure\Repositories\EloquentRoleRepository;
+
+class UserManagementServiceProvider extends ServiceProvider
+{
+    protected string $moduleName = 'UserManagement';
+
+    protected string $moduleNameLower = 'usermanagement';
+
+    /**
+     * Boot the application events.
+     */
+    public function boot(): void
+    {
+        $this->registerCommands();
+        $this->registerCommandSchedules();
+        $this->registerTranslations();
+        $this->registerConfig();
+        $this->registerViews();
+        $this->registerMiddleware();
+        $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
+    }
+
+    /**
+     * Register the service provider.
+     */
+    public function register(): void
+    {
+        $this->app->register(RouteServiceProvider::class);
+        $this->registerBindings();
+        $this->registerCommandHandlers();
+        $this->registerQueryHandlers();
+    }
+
+    /**
+     * 註冊依賴綁定
+     */
+    protected function registerBindings(): void
+    {
+        // 註冊 Repository 綁定
+        $this->app->bind(UserRepositoryInterface::class, EloquentUserRepository::class);
+        $this->app->bind(RoleRepositoryInterface::class, EloquentRoleRepository::class);
+        
+        // 註冊 Domain Services
+        $this->app->singleton(UserValidationService::class);
+    }
+
+    /**
+     * 註冊命令處理器
+     */
+    protected function registerCommandHandlers(): void
+    {
+        $commandBus = $this->app->make(\Modules\Shared\Application\CommandBus::class);
+        
+        $commandBus->register(CreateUserCommand::class, CreateUserCommandHandler::class);
+        $commandBus->register(UpdateUserCommand::class, UpdateUserCommandHandler::class);
+        $commandBus->register(DeleteUserCommand::class, DeleteUserCommandHandler::class);
+        $commandBus->register(AssignRoleCommand::class, AssignRoleCommandHandler::class);
+    }
+
+    /**
+     * 註冊查詢處理器
+     */
+    protected function registerQueryHandlers(): void
+    {
+        $queryBus = $this->app->make(\Modules\Shared\Application\QueryBus::class);
+        
+        $queryBus->register(GetUserQuery::class, GetUserQueryHandler::class);
+        $queryBus->register(ListUsersQuery::class, ListUsersQueryHandler::class);
+    }
+
+    /**
+     * Register commands in the format of Command::class
+     */
+    protected function registerCommands(): void
+    {
+        $this->commands([
+            \Modules\UserManagement\Console\Commands\CheckPermissionsCommand::class,
+        ]);
+    }
+
+    /**
+     * Register command Schedules.
+     */
+    protected function registerCommandSchedules(): void
+    {
+        // $this->app->booted(function () {
+        //     $schedule = $this->app->make(Schedule::class);
+        //     $schedule->command('inspire')->hourly();
+        // });
+    }
+
+    /**
+     * Register translations.
+     */
+    public function registerTranslations(): void
+    {
+        $langPath = resource_path('lang/modules/'.$this->moduleNameLower);
+
+        if (is_dir($langPath)) {
+            $this->loadTranslationsFrom($langPath, $this->moduleNameLower);
+            $this->loadJsonTranslationsFrom($langPath);
+        } else {
+            $this->loadTranslationsFrom(module_path($this->moduleName, 'Resources/lang'), $this->moduleNameLower);
+            $this->loadJsonTranslationsFrom(module_path($this->moduleName, 'Resources/lang'));
+        }
+    }
+
+    /**
+     * Register config.
+     */
+    protected function registerConfig(): void
+    {
+        $this->publishes([module_path($this->moduleName, 'Config/config.php') => config_path($this->moduleNameLower.'.php')], 'config');
+        $this->mergeConfigFrom(module_path($this->moduleName, 'Config/config.php'), $this->moduleNameLower);
+    }
+
+    /**
+     * Register views.
+     */
+    public function registerViews(): void
+    {
+        $viewPath = resource_path('views/modules/'.$this->moduleNameLower);
+
+        $sourcePath = module_path($this->moduleName, 'Resources/views');
+
+        $this->publishes([
+            $sourcePath => $viewPath
+        ], ['views', $this->moduleNameLower.'-module-views']);
+
+        $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->moduleNameLower);
+    }
+
+    /**
+     * Get the services provided by the provider.
+     */
+    public function provides(): array
+    {
+        return [];
+    }
+
+    /**
+     * 註冊中間件
+     */
+    protected function registerMiddleware(): void
+    {
+        $router = $this->app['router'];
+        
+        // 註冊用戶管理權限中間件
+        $router->aliasMiddleware('usermanagement.permission', \Modules\UserManagement\Http\Middleware\UserPermissionMiddleware::class);
+        
+        // 註冊用戶管理驗證中間件（如果需要）
+        $router->aliasMiddleware('usermanagement.validation', \Modules\UserManagement\Http\Middleware\UserValidationMiddleware::class);
+    }
+
+    private function getPublishableViewPaths(): array
+    {
+        $paths = [];
+        foreach (config('view.paths') as $path) {
+            if (is_dir($path.'/modules/'.$this->moduleNameLower)) {
+                $paths[] = $path.'/modules/'.$this->moduleNameLower;
+            }
+        }
+
+        return $paths;
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "name": "CampusManagement",
+    "alias": "campusmanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CampusManagement\\Providers\\CampusManagementServiceProvider"
+    ],
+    "files": []
+}
