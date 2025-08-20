@@ -10,11 +10,12 @@ use Illuminate\Http\Response;
 class SystemAdministrationController extends BaseController
 {
     public function __construct(
-        \Modules\Shared\Infrastructure\Bus\CommandBus $commandBus,
-        \Modules\Shared\Infrastructure\Bus\QueryBus $queryBus,
-        \Modules\Shared\Infrastructure\Bus\EventBus $eventBus
+        \Modules\Shared\Application\CommandBus $commandBus,
+        \Modules\Shared\Application\QueryBus $queryBus,
+        \Modules\Shared\Application\EventBus $eventBus,
+        \Modules\Shared\Infrastructure\Security\PermissionService $permissionService
     ) {
-        parent::__construct($commandBus, $queryBus, $eventBus);
+        parent::__construct($commandBus, $queryBus, $eventBus, $permissionService);
     }
     /**
      * Display a listing of the resource.

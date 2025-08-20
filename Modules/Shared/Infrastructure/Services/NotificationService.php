@@ -4,7 +4,6 @@ namespace Modules\Shared\Infrastructure\Services;
 
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
-use Modules\Shared\Domain\Exceptions\NotificationException;
 
 /**
  * 通知服務
@@ -73,23 +72,6 @@ class NotificationService
     }
 
     /**
-     * 發送確認對話框
-     */
-    public function confirm(string $message, string $title = '確認'): array
-    {
-        return [
-            'type' => 'question',
-            'title' => $title,
-            'message' => $message,
-            'icon' => 'question',
-            'showCancelButton' => true,
-            'confirmButtonText' => '確定',
-            'cancelButtonText' => '取消',
-            'reverseButtons' => true,
-        ];
-    }
-
-    /**
      * 發送 Email 通知
      */
     public function sendEmail(string $to, string $subject, string $content, array $data = []): bool
@@ -99,14 +81,8 @@ class NotificationService
                 'content' => $content,
                 'data' => $data
             ], function ($message) use ($to, $subject) {
-                $message->to($to)
-                        ->subject($subject);
+                $message->to($to)->subject($subject);
             });
-
-            Log::info('Email 發送成功', [
-                'to' => $to,
-                'subject' => $subject
-            ]);
 
             return true;
         } catch (\Exception $e) {
@@ -116,62 +92,7 @@ class NotificationService
                 'error' => $e->getMessage()
             ]);
 
-            throw new NotificationException(
-                'Email 發送失敗',
-                'EMAIL_SEND_FAILED',
-                ['error' => $e->getMessage()],
-                500
-            );
+            return false;
         }
-    }
-
-    /**
-     * 發送系統通知
-     */
-    public function sendSystemNotification(string $message, string $type = 'info'): void
-    {
-        Log::info('系統通知', [
-            'message' => $message,
-            'type' => $type
-        ]);
-    }
-
-    /**
-     * 發送用戶通知
-     */
-    public function sendUserNotification(int $userId, string $message, string $type = 'info'): void
-    {
-        // 這裡可以整合到資料庫通知系統
-        Log::info('用戶通知', [
-            'user_id' => $userId,
-            'message' => $message,
-            'type' => $type
-        ]);
-    }
-
-    /**
-     * 發送課程相關通知
-     */
-    public function sendCourseNotification(int $courseId, string $message, array $recipients = []): void
-    {
-        foreach ($recipients as $recipient) {
-            $this->sendUserNotification($recipient['user_id'], $message, 'course');
-        }
-    }
-
-    /**
-     * 發送出勤通知
-     */
-    public function sendAttendanceNotification(int $userId, string $message): void
-    {
-        $this->sendUserNotification($userId, $message, 'attendance');
-    }
-
-    /**
-     * 發送財務通知
-     */
-    public function sendFinancialNotification(int $userId, string $message): void
-    {
-        $this->sendUserNotification($userId, $message, 'financial');
     }
 }

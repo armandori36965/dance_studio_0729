@@ -1,19 +1,33 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\FinancialManagement\Http\Controllers\FinancialManagementController;
+use Modules\FinancialManagement\Http\Controllers\PaymentController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| FinancialManagement Web Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
+| 這裡定義財務管理模組的 Web 路由
 |
 */
 
-Route::group([], function () {
-    Route::resource('financialmanagement', FinancialManagementController::class)->names('financialmanagement');
+Route::prefix('financial')->name('financial.')->group(function () {
+    // 付款管理頁面路由
+    Route::resource('payments', PaymentController::class);
+
+    // 財務儀表板
+    Route::get('dashboard', function () {
+        return view('financialmanagement::dashboard');
+    })->name('dashboard');
+
+    // 財務報表
+    Route::get('reports', function () {
+        return view('financialmanagement::reports');
+    })->name('reports');
+
+    // 發票管理
+    Route::get('invoices', function () {
+        return view('financialmanagement::invoices');
+    })->name('invoices');
 });

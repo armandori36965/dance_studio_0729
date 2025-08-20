@@ -1,9 +1,10 @@
 {
     "Shared": true,
     "UserManagement": true,
-    "CourseManagement": false,
-    "AttendanceManagement": false,
-    "FinancialManagement": false,
-    "CampusManagement": false,
-    "SystemAdministration": false
+    "CourseManagement": true,
+    "AttendanceManagement": true,
+    "FinancialManagement": true,
+    "CampusManagement": true,
+    "SystemAdministration": true,
+    "Reporting": true
 }

@@ -2,25 +2,32 @@
 
 namespace Modules\Shared\Domain\ValueObjects;
 
-use Modules\Shared\Domain\Entities\ValueObject;
 use Modules\Shared\Domain\Exceptions\InvalidOperationException;
 
 /**
  * 校區 ID 值物件
  */
-class CampusId extends ValueObject
+class CampusId
 {
     private int $value;
-    
+
     public function __construct(int $value)
     {
         if ($value <= 0) {
             throw new InvalidOperationException('校區 ID 必須大於 0');
         }
-        
+
         $this->value = $value;
     }
-    
+
+    /**
+     * 生成新的校區 ID
+     */
+    public static function generate(): self
+    {
+        return new self(rand(1, 999999));
+    }
+
     /**
      * 獲取值
      */
@@ -28,19 +35,15 @@ class CampusId extends ValueObject
     {
         return $this->value;
     }
-    
+
     /**
      * 比較兩個值物件是否相等
      */
-    public function equals(ValueObject $other): bool
+    public function equals(CampusId $other): bool
     {
-        if (!$other instanceof self) {
-            return false;
-        }
-        
         return $this->value === $other->value;
     }
-    
+
     /**
      * 獲取值物件的字串表示
      */
@@ -48,7 +51,7 @@ class CampusId extends ValueObject
     {
         return (string) $this->value;
     }
-    
+
     /**
      * 獲取值物件的陣列表示
      */

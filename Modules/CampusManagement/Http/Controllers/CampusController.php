@@ -19,6 +19,8 @@ use Modules\CampusManagement\Domain\ValueObjects\PhoneNumber;
 use Modules\CampusManagement\Domain\ValueObjects\Email;
 use Modules\Shared\Application\CommandBus;
 use Modules\Shared\Application\QueryBus;
+use Modules\Shared\Application\EventBus;
+use Modules\Shared\Infrastructure\Security\PermissionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -28,11 +30,12 @@ use Illuminate\Http\JsonResponse;
 class CampusController extends BaseController
 {
     public function __construct(
-        \Modules\Shared\Infrastructure\Bus\CommandBus $commandBus,
-        \Modules\Shared\Infrastructure\Bus\QueryBus $queryBus,
-        \Modules\Shared\Infrastructure\Bus\EventBus $eventBus
+        CommandBus $commandBus,
+        QueryBus $queryBus,
+        EventBus $eventBus,
+        PermissionService $permissionService
     ) {
-        parent::__construct($commandBus, $queryBus, $eventBus);
+        parent::__construct($commandBus, $queryBus, $eventBus, $permissionService);
     }
 
     /**
@@ -90,7 +93,7 @@ class CampusController extends BaseController
                 $request->description
             );
 
-            $campusDTO = $this->commandBus->handle($command);
+            $campusDTO = $this->commandBus->dispatch($command);
 
             return response()->json([
                 'success' => true,
@@ -164,7 +167,7 @@ class CampusController extends BaseController
                 $request->description
             );
 
-            $campusDTO = $this->commandBus->handle($command);
+            $campusDTO = $this->commandBus->dispatch($command);
 
             return response()->json([
                 'success' => true,
@@ -187,7 +190,7 @@ class CampusController extends BaseController
     {
         try {
             $command = new DeleteCampusCommand(new CampusId($id));
-            $this->commandBus->handle($command);
+            $this->commandBus->dispatch($command);
 
             return response()->json([
                 'success' => true,
@@ -209,7 +212,7 @@ class CampusController extends BaseController
     {
         try {
             $command = new ActivateCampusCommand(new CampusId($id));
-            $campusDTO = $this->commandBus->handle($command);
+            $campusDTO = $this->commandBus->dispatch($command);
 
             return response()->json([
                 'success' => true,
@@ -232,7 +235,7 @@ class CampusController extends BaseController
     {
         try {
             $command = new DeactivateCampusCommand(new CampusId($id));
-            $campusDTO = $this->commandBus->handle($command);
+            $campusDTO = $this->commandBus->dispatch($command);
 
             return response()->json([
                 'success' => true,

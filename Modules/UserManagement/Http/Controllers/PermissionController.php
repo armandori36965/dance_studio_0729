@@ -10,9 +10,10 @@ use Illuminate\View\View;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Modules\Shared\Infrastructure\Services\NotificationService;
-use Modules\Shared\Infrastructure\Bus\CommandBus;
-use Modules\Shared\Infrastructure\Bus\QueryBus;
-use Modules\Shared\Infrastructure\Bus\EventBus;
+use Modules\Shared\Application\CommandBus;
+use Modules\Shared\Application\QueryBus;
+use Modules\Shared\Application\EventBus;
+use Modules\Shared\Infrastructure\Security\PermissionService;
 use Modules\UserManagement\Http\Resources\PermissionResource;
 
 /**
@@ -24,9 +25,10 @@ class PermissionController extends BaseController
         CommandBus $commandBus,
         QueryBus $queryBus,
         EventBus $eventBus,
+        PermissionService $permissionService,
         private readonly NotificationService $notificationService
     ) {
-        parent::__construct($commandBus, $queryBus, $eventBus);
+        parent::__construct($commandBus, $queryBus, $eventBus, $permissionService);
     }
 
     /**
@@ -116,7 +118,7 @@ class PermissionController extends BaseController
     public function update(Request $request, int $id): RedirectResponse
     {
         $permission = Permission::findOrFail($id);
-        
+
         $request->validate([
             'name' => 'required|string|max:255|unique:permissions,name,' . $id,
             'display_name' => 'required|string|max:255',
@@ -149,7 +151,7 @@ class PermissionController extends BaseController
     {
         try {
             $permission = Permission::findOrFail($id);
-            
+
             // 檢查是否有角色或用戶使用此權限
             if ($permission->roles()->count() > 0 || $permission->users()->count() > 0) {
                 $this->notificationService->error('無法刪除權限：仍有角色或用戶使用此權限');

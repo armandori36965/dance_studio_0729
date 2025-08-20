@@ -2,7 +2,7 @@
 
 namespace Modules\Shared\Infrastructure\Bus;
 
-use Modules\Shared\Application\Command;
+use Modules\Shared\Application\Commands\SendNotificationCommand;
 
 /**
  * CommandBus 介面
@@ -21,8 +21,8 @@ interface CommandBus
     /**
      * 分派 Command
      *
-     * @param Command $command
+     * @param SendNotificationCommand $command
      * @return mixed
      */
-    public function dispatch(Command $command): mixed;
+    public function dispatch(SendNotificationCommand $command): mixed;
 }

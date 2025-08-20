@@ -30,24 +30,21 @@ class AttendanceManagementServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->register(RouteServiceProvider::class);
-        
-        // 註冊儲存庫綁定
-        $this->app->bind(
-            \Modules\AttendanceManagement\Domain\Repositories\AttendanceRepositoryInterface::class,
-            \Modules\AttendanceManagement\Infrastructure\Repositories\EloquentAttendanceRepository::class
-        );
+
+        // 註冊 CQRS 基礎設施
+        $this->registerCqrsInfrastructure();
 
         // 註冊事件監聽器
         $this->app->make('events')->listen(
             \Modules\AttendanceManagement\Domain\Events\AttendanceMarked::class,
             \Modules\AttendanceManagement\Application\Listeners\AttendanceMarkedListener::class
         );
-        
+
         $this->app->make('events')->listen(
             \Modules\AttendanceManagement\Domain\Events\AttendanceUpdated::class,
             \Modules\AttendanceManagement\Application\Listeners\AttendanceUpdatedListener::class
         );
-        
+
         $this->app->make('events')->listen(
             \Modules\AttendanceManagement\Domain\Events\AttendanceDeleted::class,
             \Modules\AttendanceManagement\Application\Listeners\AttendanceDeletedListener::class
@@ -132,5 +129,90 @@ class AttendanceManagementServiceProvider extends ServiceProvider
         }
 
         return $paths;
+    }
+
+    /**
+     * 註冊 CQRS 基礎設施
+     */
+    private function registerCqrsInfrastructure(): void
+    {
+        // 註冊儲存庫
+        $this->registerRepositories();
+
+        // 註冊查詢處理器
+        $this->registerQueryHandlers();
+
+        // 註冊命令處理器
+        $this->registerCommandHandlers();
+    }
+
+    /**
+     * 註冊儲存庫
+     */
+    private function registerRepositories(): void
+    {
+        // 綁定 AttendanceRepositoryInterface 到具體實作
+        $this->app->bind(
+            \Modules\AttendanceManagement\Domain\Repositories\AttendanceRepositoryInterface::class,
+            \Modules\AttendanceManagement\Infrastructure\Repositories\EloquentAttendanceRepository::class
+        );
+    }
+
+    /**
+     * 註冊查詢處理器
+     */
+    private function registerQueryHandlers(): void
+    {
+        $queryBus = $this->app->make(\Modules\Shared\Application\QueryBus::class);
+
+        // 註冊 AttendanceManagement 模組的查詢處理器
+        $queryBus->register(
+            \Modules\AttendanceManagement\Application\Queries\ListAttendanceQuery::class,
+            \Modules\AttendanceManagement\Application\QueryHandlers\ListAttendanceQueryHandler::class
+        );
+
+        $queryBus->register(
+            \Modules\AttendanceManagement\Application\Queries\GetAttendanceQuery::class,
+            \Modules\AttendanceManagement\Application\QueryHandlers\GetAttendanceQueryHandler::class
+        );
+
+        $queryBus->register(
+            \Modules\AttendanceManagement\Application\Queries\GetAttendanceStatisticsQuery::class,
+            \Modules\AttendanceManagement\Application\QueryHandlers\GetAttendanceStatisticsQueryHandler::class
+        );
+
+        $queryBus->register(
+            \Modules\AttendanceManagement\Application\Queries\GetAdvancedAttendanceStatisticsQuery::class,
+            \Modules\AttendanceManagement\Application\QueryHandlers\GetAdvancedAttendanceStatisticsQueryHandler::class
+        );
+    }
+
+    /**
+     * 註冊命令處理器
+     */
+    private function registerCommandHandlers(): void
+    {
+        $commandBus = $this->app->make(\Modules\Shared\Application\CommandBus::class);
+
+        // 註冊 AttendanceManagement 模組的命令處理器
+        $commandBus->register(
+            \Modules\AttendanceManagement\Application\Commands\MarkAttendanceCommand::class,
+            \Modules\AttendanceManagement\Application\CommandHandlers\MarkAttendanceCommandHandler::class
+        );
+
+        $commandBus->register(
+            \Modules\AttendanceManagement\Application\Commands\UpdateAttendanceCommand::class,
+            \Modules\AttendanceManagement\Application\CommandHandlers\UpdateAttendanceCommandHandler::class
+        );
+
+        $commandBus->register(
+            \Modules\AttendanceManagement\Application\Commands\DeleteAttendanceCommand::class,
+            \Modules\AttendanceManagement\Application\CommandHandlers\DeleteAttendanceCommandHandler::class
+        );
+
+        $commandBus->register(
+            \Modules\AttendanceManagement\Application\Commands\BatchMarkAttendanceCommand::class,
+            \Modules\AttendanceManagement\Application\CommandHandlers\BatchMarkAttendanceCommandHandler::class
+        );
     }
 }

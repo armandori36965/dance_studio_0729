@@ -7,39 +7,52 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Modules\Shared\Infrastructure\Security\PermissionService;
+use Modules\Shared\Domain\Exceptions\AuthorizationException;
 
 /**
  * 用戶管理權限中間件
  */
 class UserPermissionMiddleware
 {
+    public function __construct(
+        private readonly PermissionService $permissionService
+    ) {}
+
     /**
      * 處理傳入的請求
      */
     public function handle(Request $request, Closure $next, string $permission = null): Response
     {
-        // 調試：記錄 session 狀態
-        \Illuminate\Support\Facades\Log::info('UserPermissionMiddleware check', [
-            'auth' => session('auth'),
-            'user_id' => session('user_id'),
-            'user' => session('user'),
-            'all_session' => session()->all(),
-            'path' => $request->path()
-        ]);
-        
-        // 檢查簡單認證狀態
-        if (!session('auth')) {
+        try {
+            // 檢查是否已認證
+            if (!\Illuminate\Support\Facades\Auth::check()) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'error' => '未認證',
+                        'message' => '請先登入系統'
+                    ], 401);
+                }
+
+                return redirect()->route('login')->with('error', '請先登入系統');
+            }
+
+            // 如果有指定權限，檢查權限
+            if ($permission) {
+                $this->permissionService->checkPermission($permission);
+            }
+
+            return $next($request);
+
+        } catch (AuthorizationException $e) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'error' => '未認證',
-                    'message' => '請先登入系統'
-                ], 401);
+                    'error' => '權限不足',
+                    'message' => $e->getMessage()
+                ], 403);
             }
-            
-            return redirect()->route('login')->with('error', '請先登入系統');
+
+            return redirect()->back()->with('error', $e->getMessage());
         }
-        
-        // 測試階段：直接通過所有權限檢查
-        return $next($request);
     }
 }

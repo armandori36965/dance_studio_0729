@@ -161,6 +161,8 @@ return [
         // 應用程式服務提供者
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
+        // 第三方套件服務提供者
+        Spatie\Permission\PermissionServiceProvider::class,
     ],
 
 ];

@@ -2,12 +2,9 @@
 
 namespace Modules\Shared\Infrastructure\Bus;
 
-use Modules\Shared\Application\Query;
-
 /**
  * QueryBus 介面
  * 用於分派 Query 到對應的 Handler
- * Infrastructure 層的介面定義
  */
 interface QueryBus
 {
@@ -22,8 +19,8 @@ interface QueryBus
     /**
      * 分派 Query
      *
-     * @param Query $query
+     * @param object $query
      * @return mixed
      */
-    public function dispatch(Query $query): mixed;
+    public function dispatch(object $query): mixed;
 }

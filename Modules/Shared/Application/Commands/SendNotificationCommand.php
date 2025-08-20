@@ -2,12 +2,10 @@
 
 namespace Modules\Shared\Application\Commands;
 
-use Modules\Shared\Application\Command;
-
 /**
  * 發送通知命令
  */
-class SendNotificationCommand implements Command
+class SendNotificationCommand
 {
     public function __construct(
         public readonly string $type, // success, error, warning, info

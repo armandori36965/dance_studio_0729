@@ -2,42 +2,40 @@
 
 namespace Modules\Shared\Infrastructure\Bus;
 
-use Modules\Shared\Application\Command;
-use Modules\Shared\Application\CommandBus as ApplicationCommandBus;
-use Modules\Shared\Infrastructure\Bus\CommandBus as InfrastructureCommandBus;
+use Modules\Shared\Application\CommandBus;
 use Illuminate\Container\Container;
 
 /**
- * Laravel 命令匯流排實現
- * 同時實作 Application 和 Infrastructure 層的介面
+ * Laravel CommandBus 實現
+ *
+ * 使用 Laravel 容器來解析和執行命令處理器
  */
-class LaravelCommandBus implements ApplicationCommandBus, InfrastructureCommandBus
+class LaravelCommandBus implements CommandBus
 {
-    private array $handlers = [];
-    
-    public function __construct(
-        private readonly Container $container
-    ) {}
-    
     /**
-     * 分派命令
+     * @var Container
      */
-    public function dispatch(Command $command): mixed
+    private Container $container;
+
+    /**
+     * @var array
+     */
+    private array $handlers = [];
+
+    /**
+     * 建構函數
+     */
+    public function __construct(Container $container)
     {
-        $commandClass = get_class($command);
-        
-        if (!isset($this->handlers[$commandClass])) {
-            throw new \InvalidArgumentException("未找到命令 {$commandClass} 的處理器");
-        }
-        
-        $handlerClass = $this->handlers[$commandClass];
-        $handler = $this->container->make($handlerClass);
-        
-        return $handler->handle($command);
+        $this->container = $container;
     }
-    
+
     /**
      * 註冊命令處理器
+     *
+     * @param string $commandClass 命令類別名稱
+     * @param string $handlerClass 處理器類別名稱
+     * @return void
      */
     public function register(string $commandClass, string $handlerClass): void
     {
@@ -45,10 +43,37 @@ class LaravelCommandBus implements ApplicationCommandBus, InfrastructureCommandB
     }
 
     /**
-     * 處理命令（Application 層介面要求）
+     * 分派命令
+     *
+     * @param object $command 命令物件
+     * @return mixed 命令處理結果
      */
-    public function handle(Command $command): mixed
+    public function dispatch(object $command): mixed
     {
-        return $this->dispatch($command);
+        $commandClass = get_class($command);
+
+        if (!isset($this->handlers[$commandClass])) {
+            throw new \InvalidArgumentException("No handler registered for command: {$commandClass}");
+        }
+
+        $handlerClass = $this->handlers[$commandClass];
+        $handler = $this->container->make($handlerClass);
+
+        if (!method_exists($handler, 'handle')) {
+            throw new \InvalidArgumentException("Handler {$handlerClass} must have a handle method");
+        }
+
+        return $handler->handle($command);
+    }
+
+    /**
+     * 檢查命令是否已註冊
+     *
+     * @param string $commandClass 命令類別名稱
+     * @return bool
+     */
+    public function hasHandler(string $commandClass): bool
+    {
+        return isset($this->handlers[$commandClass]);
     }
 }

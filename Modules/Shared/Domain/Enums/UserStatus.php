@@ -11,10 +11,9 @@ enum UserStatus: string
     case INACTIVE = 'inactive';
     case SUSPENDED = 'suspended';
     case PENDING = 'pending';
-    case DELETED = 'deleted';
-    
+
     /**
-     * 獲取顯示名稱
+     * 取得顯示名稱
      */
     public function getDisplayName(): string
     {
@@ -23,23 +22,38 @@ enum UserStatus: string
             self::INACTIVE => '停用',
             self::SUSPENDED => '暫停',
             self::PENDING => '待審核',
-            self::DELETED => '已刪除',
         };
     }
-    
+
     /**
-     * 檢查是否為活躍狀態
+     * 檢查是否為啟用狀態
      */
     public function isActive(): bool
     {
         return $this === self::ACTIVE;
     }
-    
+
     /**
-     * 檢查是否可以登入
+     * 檢查是否為停用狀態
      */
-    public function canLogin(): bool
+    public function isInactive(): bool
     {
-        return in_array($this, [self::ACTIVE, self::PENDING]);
+        return $this === self::INACTIVE;
+    }
+
+    /**
+     * 檢查是否為暫停狀態
+     */
+    public function isSuspended(): bool
+    {
+        return $this === self::SUSPENDED;
+    }
+
+    /**
+     * 檢查是否為待審核狀態
+     */
+    public function isPending(): bool
+    {
+        return $this === self::PENDING;
     }
 }

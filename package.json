@@ -21,8 +21,9 @@
         "@fullcalendar/list": "^6.1.18",
         "@fullcalendar/timegrid": "^6.1.18",
         "@popperjs/core": "^2.11.8",
-        "admin-lte": "^4.0.0-rc3",
-        "bootstrap": "^5.3.7",
+        "admin-lte": "^3.2.0",
+        "bootstrap": "^4.6.2",
+        "jquery": "^3.6.0",
         "sweetalert2": "^11.22.3"
     }
 }

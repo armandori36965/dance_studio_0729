@@ -10,9 +10,9 @@ use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Modules\Shared\Infrastructure\Services\NotificationService;
-use Modules\Shared\Infrastructure\Bus\CommandBus;
-use Modules\Shared\Infrastructure\Bus\QueryBus;
-use Modules\Shared\Infrastructure\Bus\EventBus;
+use Modules\Shared\Application\CommandBus;
+use Modules\Shared\Application\QueryBus;
+use Modules\Shared\Application\EventBus;
 use Modules\Shared\Infrastructure\Security\PermissionService;
 use Modules\UserManagement\Http\Resources\RoleResource;
 

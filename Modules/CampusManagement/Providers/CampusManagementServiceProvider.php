@@ -22,7 +22,7 @@ class CampusManagementServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
-        
+
         // 註冊 CQRS 基礎設施（在 boot 中確保其他服務已註冊）
         $this->registerCqrsInfrastructure();
     }
@@ -33,6 +33,9 @@ class CampusManagementServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->register(RouteServiceProvider::class);
+
+        // 註冊 CQRS 基礎設施
+        $this->registerCqrsInfrastructure();
     }
 
     /**
@@ -42,10 +45,10 @@ class CampusManagementServiceProvider extends ServiceProvider
     {
         // 註冊儲存庫
         $this->registerRepositories();
-        
+
         // 註冊查詢處理器
         $this->registerQueryHandlers();
-        
+
         // 註冊命令處理器
         $this->registerCommandHandlers();
     }

@@ -3,11 +3,10 @@
 namespace Modules\Shared\Infrastructure\Security;
 
 use Illuminate\Support\Facades\Crypt;
-use Modules\Shared\Domain\Exceptions\DomainException;
 
 /**
- * AES-256 資料加密服務
- * 用於加密敏感資料（如用戶 Email、付款資訊等）
+ * 資料加密服務
+ * 提供 AES-256 加密功能保護敏感資料
  */
 class DataEncryptionService
 {
@@ -16,16 +15,7 @@ class DataEncryptionService
      */
     public function encrypt(string $data): string
     {
-        try {
-            return Crypt::encryptString($data);
-        } catch (\Exception $e) {
-            throw new DomainException(
-                '資料加密失敗',
-                'ENCRYPTION_FAILED',
-                ['error' => $e->getMessage()],
-                500
-            );
-        }
+        return Crypt::encryptString($data);
     }
 
     /**
@@ -33,95 +23,54 @@ class DataEncryptionService
      */
     public function decrypt(string $encryptedData): string
     {
-        try {
-            return Crypt::decryptString($encryptedData);
-        } catch (\Exception $e) {
-            throw new DomainException(
-                '資料解密失敗',
-                'DECRYPTION_FAILED',
-                ['error' => $e->getMessage()],
-                500
-            );
-        }
+        return Crypt::decryptString($encryptedData);
     }
 
     /**
-     * 加密陣列資料
+     * 加密 Email
      */
-    public function encryptArray(array $data): array
+    public function encryptEmail(string $email): string
     {
-        $encrypted = [];
-        foreach ($data as $key => $value) {
-            if (is_string($value)) {
-                $encrypted[$key] = $this->encrypt($value);
-            } else {
-                $encrypted[$key] = $value;
-            }
-        }
-        return $encrypted;
+        return $this->encrypt($email);
     }
 
     /**
-     * 解密陣列資料
+     * 解密 Email
      */
-    public function decryptArray(array $encryptedData): array
+    public function decryptEmail(string $encryptedEmail): string
     {
-        $decrypted = [];
-        foreach ($encryptedData as $key => $value) {
-            if (is_string($value)) {
-                try {
-                    $decrypted[$key] = $this->decrypt($value);
-                } catch (DomainException $e) {
-                    // 如果解密失敗，保持原值（可能不是加密資料）
-                    $decrypted[$key] = $value;
-                }
-            } else {
-                $decrypted[$key] = $value;
-            }
-        }
-        return $decrypted;
+        return $this->decrypt($encryptedEmail);
     }
 
     /**
-     * 檢查資料是否已加密
+     * 加密電話號碼
      */
-    public function isEncrypted(string $data): bool
+    public function encryptPhone(string $phone): string
     {
-        try {
-            $this->decrypt($data);
-            return true;
-        } catch (DomainException $e) {
-            return false;
-        }
+        return $this->encrypt($phone);
     }
 
     /**
-     * 安全地加密敏感欄位
+     * 解密電話號碼
      */
-    public function encryptSensitiveField(string $field, string $value): string
+    public function decryptPhone(string $encryptedPhone): string
     {
-        // 檢查是否為敏感欄位
-        $sensitiveFields = ['email', 'phone', 'address', 'credit_card', 'password'];
-        
-        if (in_array(strtolower($field), $sensitiveFields)) {
-            return $this->encrypt($value);
-        }
-        
-        return $value;
+        return $this->decrypt($encryptedPhone);
     }
 
     /**
-     * 安全地解密敏感欄位
+     * 加密身份證號
      */
-    public function decryptSensitiveField(string $field, string $value): string
+    public function encryptIdNumber(string $idNumber): string
     {
-        // 檢查是否為敏感欄位
-        $sensitiveFields = ['email', 'phone', 'address', 'credit_card', 'password'];
-        
-        if (in_array(strtolower($field), $sensitiveFields) && $this->isEncrypted($value)) {
-            return $this->decrypt($value);
-        }
-        
-        return $value;
+        return $this->encrypt($idNumber);
+    }
+
+    /**
+     * 解密身份證號
+     */
+    public function decryptIdNumber(string $encryptedIdNumber): string
+    {
+        return $this->decrypt($encryptedIdNumber);
     }
 }

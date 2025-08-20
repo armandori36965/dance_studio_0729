@@ -7,17 +7,14 @@ use Illuminate\Support\ServiceProvider;
 
 class SystemAdministrationServiceProvider extends ServiceProvider
 {
-    protected string $moduleName = 'SystemAdministration';
-
-    protected string $moduleNameLower = 'systemadministration';
+    protected $moduleName = 'SystemAdministration';
+    protected $moduleNameLower = 'systemadministration';
 
     /**
      * Boot the application events.
      */
     public function boot(): void
     {
-        $this->registerCommands();
-        $this->registerCommandSchedules();
         $this->registerTranslations();
         $this->registerConfig();
         $this->registerViews();
@@ -30,25 +27,75 @@ class SystemAdministrationServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->register(RouteServiceProvider::class);
+
+        // 註冊 CQRS 基礎設施
+        $this->registerCqrsInfrastructure();
     }
 
     /**
-     * Register commands in the format of Command::class
+     * 註冊 CQRS 基礎設施
      */
-    protected function registerCommands(): void
+    private function registerCqrsInfrastructure(): void
     {
-        // $this->commands([]);
+        // 註冊儲存庫
+        $this->registerRepositories();
+
+        // 註冊查詢處理器
+        $this->registerQueryHandlers();
+
+        // 註冊命令處理器
+        $this->registerCommandHandlers();
     }
 
     /**
-     * Register command Schedules.
+     * 註冊儲存庫
      */
-    protected function registerCommandSchedules(): void
+    private function registerRepositories(): void
     {
-        // $this->app->booted(function () {
-        //     $schedule = $this->app->make(Schedule::class);
-        //     $schedule->command('inspire')->hourly();
-        // });
+        // 綁定 ConfigurationRepositoryInterface 到具體實作
+        $this->app->bind(
+            \Modules\SystemAdministration\Domain\Repositories\ConfigurationRepositoryInterface::class,
+            \Modules\SystemAdministration\Infrastructure\Repositories\EloquentConfigurationRepository::class
+        );
+
+        // 綁定 BackupRepositoryInterface 到具體實作
+        $this->app->bind(
+            \Modules\SystemAdministration\Domain\Repositories\BackupRepositoryInterface::class,
+            \Modules\SystemAdministration\Infrastructure\Repositories\EloquentBackupRepository::class
+        );
+    }
+
+    /**
+     * 註冊查詢處理器
+     */
+    private function registerQueryHandlers(): void
+    {
+        $queryBus = $this->app->make(\Modules\Shared\Application\QueryBus::class);
+
+        // 註冊 SystemAdministration 模組的查詢處理器
+        $queryBus->register(
+            \Modules\SystemAdministration\Application\Queries\GetConfigQuery::class,
+            \Modules\SystemAdministration\Application\QueryHandlers\GetConfigQueryHandler::class
+        );
+    }
+
+    /**
+     * 註冊命令處理器
+     */
+    private function registerCommandHandlers(): void
+    {
+        $commandBus = $this->app->make(\Modules\Shared\Application\CommandBus::class);
+
+        // 註冊 SystemAdministration 模組的命令處理器
+        $commandBus->register(
+            \Modules\SystemAdministration\Application\Commands\UpdateConfigCommand::class,
+            \Modules\SystemAdministration\Application\CommandHandlers\UpdateConfigCommandHandler::class
+        );
+
+        $commandBus->register(
+            \Modules\SystemAdministration\Application\Commands\CreateBackupCommand::class,
+            \Modules\SystemAdministration\Application\CommandHandlers\CreateBackupCommandHandler::class
+        );
     }
 
     /**

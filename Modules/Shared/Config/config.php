@@ -6,186 +6,120 @@ return [
     | Shared Module Configuration
     |--------------------------------------------------------------------------
     |
-    | 這裡是 Shared 模組的配置設定
+    | 這裡定義 Shared 模組的配置選項
     |
     */
 
     'name' => 'Shared',
+    'version' => '1.0.0',
+    'description' => '共享模組，提供跨模組的基礎設施服務',
 
     /*
     |--------------------------------------------------------------------------
-    | 通知設定
-    |--------------------------------------------------------------------------
-    */
-    'notification' => [
-        'email' => [
-            'enabled' => env('NOTIFICATION_EMAIL_ENABLED', true),
-            'from_address' => env('MAIL_FROM_ADDRESS', 'noreply@example.com'),
-            'from_name' => env('MAIL_FROM_NAME', '舞蹈工作室管理系統'),
-        ],
-        'sweetalert' => [
-            'enabled' => true,
-            'position' => 'top-end',
-            'timer' => 3000,
-            'timer_progress_bar' => true,
-        ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | 資安設定
+    | Security Configuration
     |--------------------------------------------------------------------------
     */
     'security' => [
         'jwt' => [
+            'secret' => env('JWT_SECRET'),
             'ttl' => env('JWT_TTL', 60), // 分鐘
             'refresh_ttl' => env('JWT_REFRESH_TTL', 20160), // 分鐘
-            'secret' => env('JWT_SECRET'),
         ],
         'encryption' => [
             'algorithm' => 'AES-256-CBC',
             'key' => env('APP_KEY'),
         ],
-        'permissions' => [
-            'cache_ttl' => 3600, // 秒
-            'super_admin_role' => 'super_admin',
-        ],
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | 快取設定
+    | Notification Configuration
     |--------------------------------------------------------------------------
     */
-    'cache' => [
-        'default_ttl' => 3600, // 秒
-        'strategies' => [
-            'redis' => [
-                'enabled' => env('CACHE_DRIVER') === 'redis',
-                'connection' => 'default',
-            ],
-            'file' => [
-                'enabled' => env('CACHE_DRIVER') === 'file',
-                'path' => storage_path('framework/cache/shared'),
-            ],
-        ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | 佇列設定
-    |--------------------------------------------------------------------------
-    */
-    'queue' => [
-        'default' => env('QUEUE_CONNECTION', 'database'),
-        'connections' => [
-            'notifications' => [
-                'driver' => 'database',
-                'table' => 'jobs',
-                'queue' => 'notifications',
-                'retry_after' => 90,
-            ],
-            'reports' => [
-                'driver' => 'database',
-                'table' => 'jobs',
-                'queue' => 'reports',
-                'retry_after' => 300,
-            ],
-        ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | 監控設定
-    |--------------------------------------------------------------------------
-    */
-    'monitoring' => [
-        'error_tracking' => [
+    'notifications' => [
+        'sweetalert2' => [
             'enabled' => true,
-            'max_errors_per_day' => 100,
-            'critical_error_notification' => true,
+            'position' => 'top-end',
+            'timer' => 3000,
+            'timer_progress_bar' => true,
         ],
-        'performance' => [
+        'email' => [
             'enabled' => true,
-            'slow_query_threshold' => 5.0, // 秒
-            'memory_limit_threshold' => 128, // MB
+            'from_address' => env('MAIL_FROM_ADDRESS'),
+            'from_name' => env('MAIL_FROM_NAME'),
         ],
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | 審計日誌設定
+    | Error Tracking Configuration
     |--------------------------------------------------------------------------
     */
-    'audit' => [
+    'error_tracking' => [
         'enabled' => true,
-        'log_user_actions' => true,
-        'log_system_events' => true,
-        'retention_days' => 365,
-        'sensitive_fields' => [
-            'password',
-            'password_confirmation',
-            'token',
-            'api_key',
-        ],
+        'log_to_database' => true,
+        'log_to_file' => true,
+        'max_log_entries' => 10000,
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | Event Sourcing 設定
+    | Event Sourcing Configuration
     |--------------------------------------------------------------------------
     */
     'event_sourcing' => [
         'enabled' => true,
-        'store_events' => true,
-        'replay_events' => true,
-        'snapshot_frequency' => 100, // 每 100 個事件建立一次快照
+        'table_name' => 'event_store',
+        'snapshot_interval' => 100, // 每 100 個事件建立一次快照
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | 交易設定
+    | Audit Log Configuration
     |--------------------------------------------------------------------------
     */
-    'transactions' => [
-        'default_attempts' => 1,
-        'max_attempts' => 3,
-        'retry_delay' => 1000, // 毫秒
-        'timeout' => 30, // 秒
+    'audit_log' => [
+        'enabled' => true,
+        'table_name' => 'audit_logs',
+        'retention_days' => 365, // 保留天數
+        'log_levels' => ['error', 'warning', 'info', 'activity'],
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | 驗證設定
+    | Module Configuration
     |--------------------------------------------------------------------------
     */
-    'validation' => [
-        'password' => [
-            'min_length' => 8,
-            'require_uppercase' => true,
-            'require_lowercase' => true,
-            'require_numbers' => true,
-            'require_special_chars' => true,
+    'modules' => [
+        'usermanagement' => [
+            'enabled' => true,
+            'version' => '1.0.0',
+            'name' => '使用者管理',
         ],
-        'phone' => [
-            'format' => '/^09\d{8}$/', // 台灣手機號碼格式
+        'campusmanagement' => [
+            'enabled' => true,
+            'version' => '1.0.0',
+            'name' => '校區管理',
         ],
-        'id_number' => [
-            'format' => '/^[A-Z][12]\d{8}$/', // 台灣身份證字號格式
+        'coursemanagement' => [
+            'enabled' => true,
+            'version' => '1.0.0',
+            'name' => '課程管理',
         ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | 系統設定
-    |--------------------------------------------------------------------------
-    */
-    'system' => [
-        'timezone' => 'Asia/Taipei',
-        'locale' => 'zh_TW',
-        'maintenance_mode' => [
-            'enabled' => false,
-            'allowed_ips' => ['127.0.0.1'],
+        'attendancemanagement' => [
+            'enabled' => true,
+            'version' => '1.0.0',
+            'name' => '出勤管理',
+        ],
+        'financialmanagement' => [
+            'enabled' => true,
+            'version' => '1.0.0',
+            'name' => '財務管理',
+        ],
+        'systemadministration' => [
+            'enabled' => true,
+            'version' => '1.0.0',
+            'name' => '系統管理',
         ],
     ],
 ];

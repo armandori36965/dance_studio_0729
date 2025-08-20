@@ -160,4 +160,20 @@ class User extends Authenticatable implements JWTSubject
     {
         return 'remember_token';
     }
+
+    /**
+     * 檢查是否有校區存取權限
+     */
+    public function hasCampusAccess(string $campusId): bool
+    {
+        // 超級管理員擁有所有校區權限
+        if ($this->hasRole('super_admin')) {
+            return true;
+        }
+
+        // 檢查使用者是否有該校區的權限
+        // 這裡可以根據實際需求實作校區權限檢查邏輯
+        // 例如：檢查 user_campus_permissions 表
+        return true; // 暫時回傳 true，等待實作具體邏輯
+    }
 }

@@ -11,14 +11,18 @@ use Illuminate\Support\Facades\Auth;
 use Modules\AttendanceManagement\Http\Requests\MarkAttendanceRequest;
 use Modules\AttendanceManagement\Http\Requests\UpdateAttendanceRequest;
 use Modules\AttendanceManagement\Http\Requests\BatchMarkAttendanceRequest;
+use Modules\Shared\Application\CommandBus;
+use Modules\Shared\Application\QueryBus;
+use Modules\Shared\Application\EventBus;
+use Modules\Shared\Infrastructure\Security\PermissionService;
 
 class AttendanceManagementController extends BaseController
 {
     public function __construct(
-        \Modules\Shared\Infrastructure\Bus\CommandBus $commandBus,
-        \Modules\Shared\Application\QueryBus $queryBus,
-        \Modules\Shared\Infrastructure\Bus\EventBus $eventBus,
-        \Modules\Shared\Infrastructure\Security\PermissionService $permissionService
+        CommandBus $commandBus,
+        QueryBus $queryBus,
+        EventBus $eventBus,
+        PermissionService $permissionService
     ) {
         parent::__construct($commandBus, $queryBus, $eventBus, $permissionService);
     }
@@ -149,7 +153,7 @@ class AttendanceManagementController extends BaseController
     {
         // 取得課程列表供選擇 - 使用模組化的模型
         $courses = \Modules\CourseManagement\Infrastructure\Models\CourseModel::all();
-        
+
         return view('attendancemanagement::batch-mark', compact('courses'));
     }
 
@@ -194,7 +198,7 @@ class AttendanceManagementController extends BaseController
 
         // 獲取課程的學生列表 - 使用模組化的模型
         $course = \Modules\CourseManagement\Infrastructure\Models\CourseModel::find($courseId);
-        
+
         if (!$course) {
             return response()->json(['success' => false, 'message' => '課程不存在']);
         }
@@ -244,7 +248,7 @@ class AttendanceManagementController extends BaseController
 
         // 生成 CSV 檔案
         $filename = '出勤報表_' . now()->format('Y-m-d_H-i-s') . '.csv';
-        
+
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
@@ -252,11 +256,11 @@ class AttendanceManagementController extends BaseController
 
         $callback = function() use ($statistics) {
             $file = fopen('php://output', 'w');
-            
+
             // 寫入標題行
             fputcsv($file, [
                 '課程名稱',
-                '學生姓名', 
+                '學生姓名',
                 '出勤日期',
                 '狀態',
                 '簽到時間',

@@ -1,4 +1,4 @@
-@extends('usermanagement::layouts.master')
+@extends('shared::layouts.admin')
 
 @section('content')
     <h1>Hello World</h1>

@@ -2,29 +2,22 @@
 
 namespace Modules\Shared\Domain\ValueObjects;
 
-use Modules\Shared\Domain\Exceptions\DomainException;
-use Modules\Shared\Domain\Entities\ValueObject;
+use Modules\Shared\Domain\Exceptions\InvalidOperationException;
 
 /**
  * 角色 ID 值物件
- * 用於表示系統中的角色識別碼
  */
-class RoleId extends ValueObject
+class RoleId
 {
-    private string $value;
+    private int $value;
 
-    public function __construct(string $roleId)
+    public function __construct(int $value)
     {
-        $this->validate($roleId);
-        $this->value = $roleId;
-    }
+        if ($value <= 0) {
+            throw new InvalidOperationException('角色 ID 必須大於 0');
+        }
 
-    /**
-     * 從字串創建 RoleId
-     */
-    public static function fromString(string $roleId): self
-    {
-        return new self($roleId);
+        $this->value = $value;
     }
 
     /**
@@ -32,115 +25,38 @@ class RoleId extends ValueObject
      */
     public static function generate(): self
     {
-        return new self('role_' . uniqid());
+        return new self(rand(1, 999999));
     }
 
     /**
      * 獲取值
      */
-    public function getValue(): string
+    public function value(): int
     {
         return $this->value;
     }
 
     /**
-     * 轉換為字串
+     * 比較兩個值物件是否相等
      */
-    public function toString(): string
+    public function equals(RoleId $other): bool
     {
-        return $this->value;
-    }
-
-    /**
-     * 驗證角色 ID
-     */
-    private function validate(string $roleId): void
-    {
-        if (empty($roleId)) {
-            throw new DomainException('角色 ID 不能為空', 'INVALID_ROLE_ID', ['role_id' => $roleId]);
-        }
-
-        if (strlen($roleId) > 50) {
-            throw new DomainException('角色 ID 長度不能超過 50 個字符', 'INVALID_ROLE_ID', ['role_id' => $roleId]);
-        }
-
-        // 只允許字母、數字、底線和連字符
-        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $roleId)) {
-            throw new DomainException('角色 ID 只能包含字母、數字、底線和連字符', 'INVALID_ROLE_ID', ['role_id' => $roleId]);
-        }
-    }
-
-    /**
-     * 檢查是否為超級管理員
-     */
-    public function isSuperAdmin(): bool
-    {
-        return $this->value === 'super_admin';
-    }
-
-    /**
-     * 檢查是否為管理員
-     */
-    public function isAdmin(): bool
-    {
-        return in_array($this->value, ['super_admin', 'admin']);
-    }
-
-    /**
-     * 檢查是否為教師
-     */
-    public function isTeacher(): bool
-    {
-        return in_array($this->value, ['teacher', 'senior_teacher']);
-    }
-
-    /**
-     * 檢查是否為學生
-     */
-    public function isStudent(): bool
-    {
-        return $this->value === 'student';
-    }
-
-    /**
-     * 獲取顯示名稱
-     */
-    public function getDisplayName(): string
-    {
-        $names = [
-            'super_admin' => '超級管理員',
-            'admin' => '管理員',
-            'teacher' => '教師',
-            'senior_teacher' => '資深教師',
-            'student' => '學生',
-        ];
-
-        return $names[$this->value] ?? $this->value;
-    }
-
-    /**
-     * 比較是否相等
-     */
-    public function equals(ValueObject $other): bool
-    {
-        if (!$other instanceof RoleId) {
-            return false;
-        }
-
         return $this->value === $other->value;
     }
 
     /**
-     * 轉換為陣列
+     * 獲取值物件的字串表示
+     */
+    public function toString(): string
+    {
+        return (string) $this->value;
+    }
+
+    /**
+     * 獲取值物件的陣列表示
      */
     public function toArray(): array
     {
-        return [
-            'value' => $this->value,
-            'display_name' => $this->getDisplayName(),
-            'is_admin' => $this->isAdmin(),
-            'is_teacher' => $this->isTeacher(),
-            'is_student' => $this->isStudent(),
-        ];
+        return ['value' => $this->value];
     }
 }

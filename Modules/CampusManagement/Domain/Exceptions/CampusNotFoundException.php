@@ -3,16 +3,14 @@
 namespace Modules\CampusManagement\Domain\Exceptions;
 
 use Exception;
-use Modules\CampusManagement\Domain\ValueObjects\CampusId;
 
 /**
- * 校區未找到異常
+ * 校區不存在例外
  */
 class CampusNotFoundException extends Exception
 {
-    public function __construct(CampusId $campusId, string $message = null)
+    public function __construct(string $message = '校區不存在', int $code = 0, ?Exception $previous = null)
     {
-        $message = $message ?? "校區 {$campusId->value()} 未找到";
-        parent::__construct($message);
+        parent::__construct($message, $code, $previous);
     }
 }

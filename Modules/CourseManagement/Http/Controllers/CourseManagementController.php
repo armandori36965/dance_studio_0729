@@ -6,18 +6,20 @@ use Modules\Shared\Presentation\Controllers\BaseController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Modules\Shared\Infrastructure\Bus\CommandBus;
-use Modules\Shared\Infrastructure\Bus\QueryBus;
-use Modules\Shared\Infrastructure\Bus\EventBus;
+use Modules\Shared\Application\CommandBus;
+use Modules\Shared\Application\QueryBus;
+use Modules\Shared\Application\EventBus;
+use Modules\Shared\Infrastructure\Security\PermissionService;
 
 class CourseManagementController extends BaseController
 {
     public function __construct(
         CommandBus $commandBus,
         QueryBus $queryBus,
-        EventBus $eventBus
+        EventBus $eventBus,
+        PermissionService $permissionService
     ) {
-        parent::__construct($commandBus, $queryBus, $eventBus);
+        parent::__construct($commandBus, $queryBus, $eventBus, $permissionService);
     }
     /**
      * Display a listing of the resource.
