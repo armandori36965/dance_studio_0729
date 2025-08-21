@@ -52,6 +52,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [\Modules\Shared\Presentation\Controllers\AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/overview', [\Modules\Shared\Presentation\Controllers\AdminController::class, 'overview'])->name('admin.overview');
     Route::get('/settings', [\Modules\Shared\Presentation\Controllers\AdminController::class, 'settings'])->name('admin.settings');
+    // 測試頁面路由（可選）
     Route::get('/test', function () {
         return view('shared::admin.test');
     })->name('admin.test');

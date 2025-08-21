@@ -128,6 +128,9 @@
                                 <div class="chart tab-pane" id="sales-chart" style="position: relative; height: 300px;">
                                     <canvas id="sales-chart-canvas" height="300" style="height: 300px;"></canvas>
                                 </div>
+                                <div class="chart tab-pane" id="line-chart" style="position: relative; height: 300px;">
+                                    <canvas id="line-chart-canvas" height="300" style="height: 300px;"></canvas>
+                                </div>
                             </div>
                         </div>
                     </div>
