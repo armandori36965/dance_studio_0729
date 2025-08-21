@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'Laravel') }} - @yield('title', '管理後台')</title>
 
-    <!-- Google Font: Source Sans Pro -->
+    <!-- Google 字體：Source Sans Pro -->
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-    <!-- Font Awesome -->
+    <!-- Font Awesome 圖示 -->
     <link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/all.min.css') }}">
     <!-- Ionicons -->
     <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="{{ asset('plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
     <!-- JQVMap -->
     <link rel="stylesheet" href="{{ asset('plugins/jqvmap/jqvmap.min.css') }}">
-    <!-- Theme style -->
+    <!-- 主題樣式 -->
     <link rel="stylesheet" href="{{ asset('dist/css/adminlte.min.css') }}">
     <!-- overlayScrollbars -->
     <link rel="stylesheet" href="{{ asset('plugins/overlayScrollbars/css/OverlayScrollbars.min.css') }}">
@@ -37,15 +37,15 @@
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
 
-        <!-- Preloader -->
+        <!-- 載入動畫 -->
         <div class="preloader flex-column justify-content-center align-items-center">
-            <img class="animation__shake" src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="AdminLTELogo"
+            <img class="animation__shake" src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="舞蹈工作室標誌"
                 height="60" width="60">
         </div>
 
-        <!-- Navbar -->
+        <!-- 導航欄 -->
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
-            <!-- Left navbar links -->
+            <!-- 左側導航連結 -->
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i
@@ -59,9 +59,9 @@
                 </li>
             </ul>
 
-            <!-- Right navbar links -->
+            <!-- 右側導航連結 -->
             <ul class="navbar-nav ml-auto">
-                <!-- Navbar Search -->
+                <!-- 導航搜尋 -->
                 <li class="nav-item">
                     <a class="nav-link" data-widget="navbar-search" href="#" role="button">
                         <i class="fas fa-search"></i>
@@ -70,7 +70,7 @@
                         <form class="form-inline">
                             <div class="input-group input-group-sm">
                                 <input class="form-control form-control-navbar" type="search" placeholder="搜尋"
-                                    aria-label="Search">
+                                    aria-label="搜尋">
                                 <div class="input-group-append">
                                     <button class="btn btn-navbar" type="submit">
                                         <i class="fas fa-search"></i>
@@ -84,7 +84,7 @@
                     </div>
                 </li>
 
-                <!-- Messages Dropdown Menu -->
+                <!-- 訊息下拉選單 -->
                 <li class="nav-item dropdown">
                     <a class="nav-link" data-toggle="dropdown" href="#">
                         <i class="far fa-comments"></i>
@@ -92,9 +92,9 @@
                     </a>
                     <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
                         <a href="#" class="dropdown-item">
-                            <!-- Message Start -->
+                            <!-- 訊息開始 -->
                             <div class="media">
-                                <img src="{{ asset('dist/img/user1-128x128.jpg') }}" alt="User Avatar"
+                                <img src="{{ asset('dist/img/user1-128x128.jpg') }}" alt="用戶頭像"
                                     class="img-size-50 mr-3 img-circle">
                                 <div class="media-body">
                                     <h3 class="dropdown-item-title">
@@ -105,14 +105,14 @@
                                     <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 小時前</p>
                                 </div>
                             </div>
-                            <!-- Message End -->
+                            <!-- 訊息結束 -->
                         </a>
                         <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item dropdown-footer">查看所有訊息</a>
                     </div>
                 </li>
 
-                <!-- Notifications Dropdown Menu -->
+                <!-- 通知下拉選單 -->
                 <li class="nav-item dropdown">
                     <a class="nav-link" data-toggle="dropdown" href="#">
                         <i class="far fa-bell"></i>
@@ -145,37 +145,43 @@
                         <i class="fas fa-expand-arrows-alt"></i>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true"
+                        href="#" role="button">
+                        <i class="fas fa-th-large"></i>
+                    </a>
+                </li>
             </ul>
         </nav>
         <!-- /.navbar -->
 
-        <!-- Main Sidebar Container -->
+        <!-- 主要側邊欄容器 -->
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <!-- Brand Logo -->
+            <!-- 品牌標誌 -->
             <a href="{{ route('admin.dashboard') }}" class="brand-link">
-                <img src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
+                <img src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="舞蹈工作室標誌"
                     class="brand-image img-circle elevation-3" style="opacity: .8">
                 <span class="brand-text font-weight-light">舞蹈工作室管理系統</span>
             </a>
 
-            <!-- Sidebar -->
+            <!-- 側邊欄 -->
             <div class="sidebar">
-                <!-- Sidebar user panel (optional) -->
+                <!-- 側邊欄用戶面板（可選） -->
                 <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                     <div class="image">
                         <img src="{{ asset('dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2"
-                            alt="User Image">
+                            alt="用戶頭像">
                     </div>
                     <div class="info">
                         <a href="#" class="d-block">{{ auth()->user()->name ?? '管理員' }}</a>
                     </div>
                 </div>
 
-                <!-- SidebarSearch Form -->
+                <!-- 側邊欄搜尋表單 -->
                 <div class="form-inline">
                     <div class="input-group" data-widget="sidebar-search">
                         <input class="form-control form-control-sidebar" type="search" placeholder="搜尋"
-                            aria-label="Search">
+                            aria-label="搜尋">
                         <div class="input-group-append">
                             <button class="btn btn-sidebar">
                                 <i class="fas fa-search fa-fw"></i>
@@ -184,11 +190,11 @@
                     </div>
                 </div>
 
-                <!-- Sidebar Menu -->
+                <!-- 側邊欄選單 -->
                 <nav class="mt-2">
                     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
                         data-accordion="false">
-                        <!-- Add icons to the links using the .nav-icon class with font-awesome or any other icon font library -->
+                        <!-- 使用 .nav-icon 類別為連結添加圖示，可使用 font-awesome 或其他圖示字體庫 -->
                         <li class="nav-item menu-open">
                             <a href="#" class="nav-link active">
                                 <i class="nav-icon fas fa-tachometer-alt"></i>
@@ -378,9 +384,9 @@
             <!-- /.sidebar -->
         </aside>
 
-        <!-- Content Wrapper. Contains page content -->
+        <!-- 內容包裝器，包含頁面內容 -->
         <div class="content-wrapper">
-            <!-- Content Header (Page header) -->
+            <!-- 內容標題（頁面標題） -->
             <div class="content-header">
                 <div class="container-fluid">
                     <div class="row mb-2">
@@ -398,11 +404,46 @@
             </div>
             <!-- /.content-header -->
 
-            <!-- Main content -->
+            <!-- 主要內容 -->
             @yield('content')
             <!-- /.content -->
         </div>
         <!-- /.content-wrapper -->
+
+        <!-- 控制側邊欄 -->
+        <aside class="control-sidebar control-sidebar-dark">
+            <!-- 控制側邊欄內容 -->
+            <div class="p-3">
+                <h5>主題設定</h5>
+                <hr>
+                <div class="form-group">
+                    <div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
+                        <input type="checkbox" class="custom-control-input" id="darkMode">
+                        <label class="custom-control-label" for="darkMode">深色模式</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
+                        <input type="checkbox" class="custom-control-input" id="sidebarCollapse" checked>
+                        <label class="custom-control-label" for="sidebarCollapse">側邊欄收合</label>
+                    </div>
+                </div>
+                <hr>
+                <h5>快速設定</h5>
+                <div class="form-group">
+                    <label>主題色彩</label>
+                    <select class="form-control" id="themeColor">
+                        <option value="primary">主要藍色</option>
+                        <option value="success">成功綠色</option>
+                        <option value="warning">警告黃色</option>
+                        <option value="danger">危險紅色</option>
+                        <option value="info">資訊青色</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+        <!-- /.control-sidebar -->
+
         <footer class="main-footer">
             <div class="float-right d-none d-sm-inline">
                 Version 1.0.0
@@ -417,7 +458,7 @@
     <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
     <!-- jQuery UI 1.11.4 -->
     <script src="{{ asset('plugins/jquery-ui/jquery-ui.min.js') }}"></script>
-    <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+    <!-- 解決 jQuery UI tooltip 與 Bootstrap tooltip 的衝突 -->
     <script>
         $.widget.bridge('uibutton', $.ui.button)
     </script>
@@ -443,14 +484,42 @@
     <script src="{{ asset('plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>
     <!-- AdminLTE App -->
     <script src="{{ asset('dist/js/adminlte.js') }}"></script>
-    <!-- AdminLTE for demo purposes -->
+    <!-- AdminLTE 示範用途 -->
     <script src="{{ asset('dist/js/demo.js') }}"></script>
-    <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
+    <!-- AdminLTE 儀表板示範（僅供示範用途） -->
     <script src="{{ asset('dist/js/pages/dashboard.js') }}"></script>
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.4/dist/sweetalert2.all.min.js"></script>
 
     @stack('scripts')
+
+    <script>
+        $(function() {
+            // 控制側邊欄功能
+            $('#darkMode').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('dark-mode');
+                } else {
+                    $('body').removeClass('dark-mode');
+                }
+            });
+
+            $('#sidebarCollapse').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('sidebar-collapse');
+                } else {
+                    $('body').removeClass('sidebar-collapse');
+                }
+            });
+
+            $('#themeColor').change(function() {
+                var color = $(this).val();
+                $('.main-header').removeClass(
+                        'navbar-primary navbar-success navbar-warning navbar-danger navbar-info')
+                    .addClass('navbar-' + color);
+            });
+        });
+    </script>
 </body>
 
 </html>
