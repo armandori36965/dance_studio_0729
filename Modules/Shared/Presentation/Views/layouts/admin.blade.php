@@ -39,8 +39,8 @@
 
         <!-- 載入動畫 -->
         <div class="preloader flex-column justify-content-center align-items-center">
-            <img class="animation__shake" src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="舞蹈工作室標誌"
-                height="60" width="60">
+            <img class="animation__shake" src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="舞蹈工作室標誌" height="60"
+                width="60">
         </div>
 
         <!-- 導航欄 -->
@@ -416,20 +416,209 @@
             <div class="p-3">
                 <h5>主題設定</h5>
                 <hr>
+                
+                <!-- 深色模式 -->
                 <div class="form-group">
                     <div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
                         <input type="checkbox" class="custom-control-input" id="darkMode">
                         <label class="custom-control-label" for="darkMode">深色模式</label>
                     </div>
                 </div>
+                
+                <hr>
+                <h5>頁首選項</h5>
+                
+                <!-- 固定頁首 -->
                 <div class="form-group">
-                    <div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="fixedHeader">
+                        <label class="custom-control-label" for="fixedHeader">固定頁首</label>
+                    </div>
+                </div>
+                
+                <!-- 下拉選單傳統偏移 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="dropdownLegacyOffset">
+                        <label class="custom-control-label" for="dropdownLegacyOffset">下拉選單傳統偏移</label>
+                    </div>
+                </div>
+                
+                <!-- 無邊框 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="noBorder">
+                        <label class="custom-control-label" for="noBorder">無邊框</label>
+                    </div>
+                </div>
+                
+                <hr>
+                <h5>側邊欄選項</h5>
+                
+                <!-- 側邊欄收合 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
                         <input type="checkbox" class="custom-control-input" id="sidebarCollapse" checked>
                         <label class="custom-control-label" for="sidebarCollapse">側邊欄收合</label>
                     </div>
                 </div>
+                
+                <!-- 固定側邊欄 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="fixedSidebar">
+                        <label class="custom-control-label" for="fixedSidebar">固定側邊欄</label>
+                    </div>
+                </div>
+                
+                <!-- 側邊欄迷你模式 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="sidebarMini">
+                        <label class="custom-control-label" for="sidebarMini">側邊欄迷你模式</label>
+                    </div>
+                </div>
+                
+                <!-- 側邊欄迷你 MD -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="sidebarMiniMd">
+                        <label class="custom-control-label" for="sidebarMiniMd">側邊欄迷你 MD</label>
+                    </div>
+                </div>
+                
+                <!-- 側邊欄迷你 XS -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="sidebarMiniXs">
+                        <label class="custom-control-label" for="sidebarMiniXs">側邊欄迷你 XS</label>
+                    </div>
+                </div>
+                
+                <!-- 導航扁平樣式 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="navFlatStyle">
+                        <label class="custom-control-label" for="navFlatStyle">導航扁平樣式</label>
+                    </div>
+                </div>
+                
+                <!-- 導航傳統樣式 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="navLegacyStyle">
+                        <label class="custom-control-label" for="navLegacyStyle">導航傳統樣式</label>
+                    </div>
+                </div>
+                
+                <!-- 導航緊湊 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="navCompact">
+                        <label class="custom-control-label" for="navCompact">導航緊湊</label>
+                    </div>
+                </div>
+                
+                <!-- 導航子項目縮排 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="navChildIndent">
+                        <label class="custom-control-label" for="navChildIndent">導航子項目縮排</label>
+                    </div>
+                </div>
+                
+                <!-- 收合時隱藏子導航 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="navChildHideOnCollapse">
+                        <label class="custom-control-label" for="navChildHideOnCollapse">收合時隱藏子導航</label>
+                    </div>
+                </div>
+                
+                <!-- 停用懸停/焦點自動展開 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="disableHoverFocusAutoExpand">
+                        <label class="custom-control-label" for="disableHoverFocusAutoExpand">停用懸停/焦點自動展開</label>
+                    </div>
+                </div>
+                
                 <hr>
-                <h5>快速設定</h5>
+                <h5>頁尾選項</h5>
+                
+                <!-- 固定頁尾 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="fixedFooter">
+                        <label class="custom-control-label" for="fixedFooter">固定頁尾</label>
+                    </div>
+                </div>
+                
+                <hr>
+                <h5>小文字選項</h5>
+                
+                <!-- 主體小文字 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="textSmBody">
+                        <label class="custom-control-label" for="textSmBody">主體小文字</label>
+                    </div>
+                </div>
+                
+                <!-- 導航欄小文字 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="textSmNavbar">
+                        <label class="custom-control-label" for="textSmNavbar">導航欄小文字</label>
+                    </div>
+                </div>
+                
+                <!-- 品牌小文字 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="textSmBrand">
+                        <label class="custom-control-label" for="textSmBrand">品牌小文字</label>
+                    </div>
+                </div>
+                
+                <!-- 側邊欄導航小文字 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="textSmSidebarNav">
+                        <label class="custom-control-label" for="textSmSidebarNav">側邊欄導航小文字</label>
+                    </div>
+                </div>
+                
+                <!-- 頁尾小文字 -->
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="textSmFooter">
+                        <label class="custom-control-label" for="textSmFooter">頁尾小文字</label>
+                    </div>
+                </div>
+                
+                <hr>
+                <h5>導航欄變體</h5>
+                
+                <!-- 導航欄色彩 -->
+                <div class="form-group">
+                    <label>導航欄色彩</label>
+                    <select class="form-control" id="navbarVariant">
+                        <option value="navbar-white navbar-light">白色</option>
+                        <option value="navbar-primary">主要藍色</option>
+                        <option value="navbar-secondary">次要灰色</option>
+                        <option value="navbar-success">成功綠色</option>
+                        <option value="navbar-info">資訊青色</option>
+                        <option value="navbar-warning">警告黃色</option>
+                        <option value="navbar-danger">危險紅色</option>
+                        <option value="navbar-dark">深色</option>
+                    </select>
+                </div>
+                
+                <hr>
+                <h5>主題色彩</h5>
+                
+                <!-- 主題色彩 -->
                 <div class="form-group">
                     <label>主題色彩</label>
                     <select class="form-control" id="themeColor">
@@ -438,6 +627,9 @@
                         <option value="warning">警告黃色</option>
                         <option value="danger">危險紅色</option>
                         <option value="info">資訊青色</option>
+                        <option value="secondary">次要灰色</option>
+                        <option value="dark">深色</option>
+                        <option value="light">淺色</option>
                     </select>
                 </div>
             </div>
@@ -496,6 +688,8 @@
     <script>
         $(function() {
             // 控制側邊欄功能
+            
+            // 深色模式切換
             $('#darkMode').change(function() {
                 if ($(this).is(':checked')) {
                     $('body').addClass('dark-mode');
@@ -504,6 +698,7 @@
                 }
             });
 
+            // 側邊欄收合切換
             $('#sidebarCollapse').change(function() {
                 if ($(this).is(':checked')) {
                     $('body').addClass('sidebar-collapse');
@@ -512,11 +707,185 @@
                 }
             });
 
+            // 固定側邊欄
+            $('#fixedSidebar').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('layout-fixed');
+                } else {
+                    $('body').removeClass('layout-fixed');
+                }
+            });
+
+            // 側邊欄迷你模式
+            $('#sidebarMini').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('sidebar-mini');
+                } else {
+                    $('body').removeClass('sidebar-mini');
+                }
+            });
+
+            // 側邊欄迷你 MD
+            $('#sidebarMiniMd').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('sidebar-mini-md');
+                } else {
+                    $('body').removeClass('sidebar-mini-md');
+                }
+            });
+
+            // 側邊欄迷你 XS
+            $('#sidebarMiniXs').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('sidebar-mini-xs');
+                } else {
+                    $('body').removeClass('sidebar-mini-xs');
+                }
+            });
+
+            // 導航扁平樣式
+            $('#navFlatStyle').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.nav-sidebar').addClass('nav-flat');
+                } else {
+                    $('.nav-sidebar').removeClass('nav-flat');
+                }
+            });
+
+            // 導航傳統樣式
+            $('#navLegacyStyle').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.nav-sidebar').addClass('nav-legacy');
+                } else {
+                    $('.nav-sidebar').removeClass('nav-legacy');
+                }
+            });
+
+            // 導航緊湊
+            $('#navCompact').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('nav-compact');
+                } else {
+                    $('body').removeClass('nav-compact');
+                }
+            });
+
+            // 導航子項目縮排
+            $('#navChildIndent').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.nav-sidebar').addClass('nav-child-indent');
+                } else {
+                    $('.nav-sidebar').removeClass('nav-child-indent');
+                }
+            });
+
+            // 收合時隱藏子導航
+            $('#navChildHideOnCollapse').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.nav-sidebar').addClass('nav-child-hide-on-collapse');
+                } else {
+                    $('.nav-sidebar').removeClass('nav-child-hide-on-collapse');
+                }
+            });
+
+            // 停用懸停/焦點自動展開
+            $('#disableHoverFocusAutoExpand').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.nav-sidebar').addClass('nav-collapse-hide-child');
+                } else {
+                    $('.nav-sidebar').removeClass('nav-collapse-hide-child');
+                }
+            });
+
+            // 固定頁首
+            $('#fixedHeader').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('layout-navbar-fixed');
+                } else {
+                    $('body').removeClass('layout-navbar-fixed');
+                }
+            });
+
+            // 下拉選單傳統偏移
+            $('#dropdownLegacyOffset').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.dropdown-menu').addClass('dropdown-menu-lg');
+                } else {
+                    $('.dropdown-menu').removeClass('dropdown-menu-lg');
+                }
+            });
+
+            // 無邊框
+            $('#noBorder').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.main-header').addClass('border-bottom-0');
+                } else {
+                    $('.main-header').removeClass('border-bottom-0');
+                }
+            });
+
+            // 固定頁尾
+            $('#fixedFooter').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('layout-footer-fixed');
+                } else {
+                    $('body').removeClass('layout-footer-fixed');
+                }
+            });
+
+            // 小文字選項
+            $('#textSmBody').change(function() {
+                if ($(this).is(':checked')) {
+                    $('body').addClass('text-sm');
+                } else {
+                    $('body').removeClass('text-sm');
+                }
+            });
+
+            $('#textSmNavbar').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.main-header').addClass('text-sm');
+                } else {
+                    $('.main-header').removeClass('text-sm');
+                }
+            });
+
+            $('#textSmBrand').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.brand-link').addClass('text-sm');
+                } else {
+                    $('.brand-link').removeClass('text-sm');
+                }
+            });
+
+            $('#textSmSidebarNav').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.nav-sidebar').addClass('text-sm');
+                } else {
+                    $('.nav-sidebar').removeClass('text-sm');
+                }
+            });
+
+            $('#textSmFooter').change(function() {
+                if ($(this).is(':checked')) {
+                    $('.main-footer').addClass('text-sm');
+                } else {
+                    $('.main-footer').removeClass('text-sm');
+                }
+            });
+
+            // 導航欄變體
+            $('#navbarVariant').change(function() {
+                var variant = $(this).val();
+                $('.main-header').removeClass('navbar-white navbar-light navbar-primary navbar-secondary navbar-success navbar-info navbar-warning navbar-danger navbar-dark');
+                $('.main-header').addClass(variant);
+            });
+
+            // 主題色彩切換
             $('#themeColor').change(function() {
                 var color = $(this).val();
-                $('.main-header').removeClass(
-                        'navbar-primary navbar-success navbar-warning navbar-danger navbar-info')
-                    .addClass('navbar-' + color);
+                $('.main-header').removeClass('navbar-primary navbar-success navbar-warning navbar-danger navbar-info navbar-secondary navbar-dark navbar-light');
+                $('.main-header').addClass('navbar-' + color);
             });
         });
     </script>
