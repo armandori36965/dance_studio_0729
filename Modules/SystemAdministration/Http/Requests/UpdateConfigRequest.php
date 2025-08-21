@@ -43,3 +43,4 @@ class UpdateConfigRequest extends FormRequest
     }
 }
 
+

@@ -53,3 +53,4 @@ interface ReportRepositoryInterface
     public function updateStatus(ReportId $id, string $status, ?string $filePath = null): void;
 }
 
+

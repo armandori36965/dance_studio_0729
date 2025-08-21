@@ -51,3 +51,4 @@ class GenerateReportRequest extends FormRequest
     }
 }
 
+

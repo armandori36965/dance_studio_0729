@@ -74,3 +74,4 @@ class Configuration extends Model
     }
 }
 
+

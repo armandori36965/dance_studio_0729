@@ -32,3 +32,4 @@ class CampusResource extends JsonResource
     }
 }
 
+

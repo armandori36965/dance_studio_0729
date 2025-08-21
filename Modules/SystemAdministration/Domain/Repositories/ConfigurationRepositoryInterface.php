@@ -46,3 +46,4 @@ interface ConfigurationRepositoryInterface
     public function exists(string $key): bool;
 }
 
+
