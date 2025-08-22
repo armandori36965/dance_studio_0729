@@ -28,32 +28,23 @@ Route::get('usermanagement/status', function () {
 
 // 模組主頁面路由 - 指向新的 index.blade.php
 Route::get('usermanagement', function () {
-    // 使用 CQRS 查詢獲取數據
-    $queryBus = app(\Modules\Shared\Application\QueryBus::class);
+    // 使用快取服務獲取數據
+    $cacheService = app(\Modules\UserManagement\Infrastructure\Services\UserManagementCacheService::class);
 
-    // 獲取統計數據
-    $statsQuery = new \Modules\UserManagement\Application\Queries\GetUserManagementStatsQuery();
-    $stats = $queryBus->handle($statsQuery);
+    // 獲取統計數據（快取）
+    $stats = $cacheService->getStats();
 
-    // 獲取用戶數據 - 直接使用 Eloquent 以支援關聯關係
-    $users = \Modules\UserManagement\Infrastructure\Models\User::with('roles')
-        ->orderBy('created_at', 'desc')
-        ->get();
+    // 獲取用戶數據（快取）
+    $users = $cacheService->getAllUsers();
 
-        // 獲取角色數據 - 直接使用 Eloquent 以支援關聯關係
-    $roles = \Spatie\Permission\Models\Role::withCount('users')
-        ->with('permissions')
-        ->orderBy('created_at', 'desc')
-        ->get();
+    // 獲取角色數據（快取）
+    $roles = $cacheService->getAllRoles();
 
-    // 獲取權限數據 - 直接使用 Eloquent 以支援關聯關係
-    $permissions = \Spatie\Permission\Models\Permission::with('roles')
-        ->orderBy('created_at', 'desc')
-        ->get();
+    // 獲取權限數據（快取）
+    $permissions = $cacheService->getAllPermissions();
 
-    // 獲取最近用戶
-    $recentUsersQuery = new \Modules\UserManagement\Application\Queries\GetRecentUsersQuery();
-    $recentUsers = $queryBus->handle($recentUsersQuery);
+    // 獲取最近用戶（快取）
+    $recentUsers = $cacheService->getRecentUsers();
 
     return view('usermanagement::index', compact('stats', 'users', 'roles', 'permissions', 'recentUsers'));
 })->name('usermanagement.index');

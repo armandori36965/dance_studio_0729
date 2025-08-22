@@ -63,6 +63,7 @@ use Modules\UserManagement\Domain\Repositories\RoleRepositoryInterface;
 use Modules\UserManagement\Domain\Services\UserValidationService;
 use Modules\UserManagement\Infrastructure\Repositories\EloquentUserRepository;
 use Modules\UserManagement\Infrastructure\Repositories\EloquentRoleRepository;
+use Modules\UserManagement\Infrastructure\Services\UserManagementCacheService;
 
 class UserManagementServiceProvider extends ServiceProvider
 {
@@ -106,6 +107,9 @@ class UserManagementServiceProvider extends ServiceProvider
 
         // 註冊 Domain Services
         $this->app->singleton(UserValidationService::class);
+
+        // 註冊快取服務
+        $this->app->singleton(UserManagementCacheService::class);
     }
 
     /**
@@ -161,6 +165,7 @@ class UserManagementServiceProvider extends ServiceProvider
     {
         $this->commands([
             \Modules\UserManagement\Console\Commands\CheckPermissionsCommand::class,
+            \Modules\UserManagement\Console\Commands\ClearUserManagementCacheCommand::class,
         ]);
     }
 
