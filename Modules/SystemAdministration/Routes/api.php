@@ -15,5 +15,11 @@ use Modules\SystemAdministration\Http\Controllers\SystemAdministrationController
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('systemadministration', SystemAdministrationController::class)->names('systemadministration');
+    Route::apiResource('systemadministration', SystemAdministrationController::class)->names([
+        'index' => 'api.systemadministration.index',
+        'store' => 'api.systemadministration.store',
+        'show' => 'api.systemadministration.show',
+        'update' => 'api.systemadministration.update',
+        'destroy' => 'api.systemadministration.destroy',
+    ]);
 });

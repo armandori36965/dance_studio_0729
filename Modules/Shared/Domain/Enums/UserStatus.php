@@ -11,6 +11,7 @@ enum UserStatus: string
     case INACTIVE = 'inactive';
     case SUSPENDED = 'suspended';
     case PENDING = 'pending';
+    case DELETED = 'deleted';
 
     /**
      * 取得顯示名稱
@@ -22,6 +23,7 @@ enum UserStatus: string
             self::INACTIVE => '停用',
             self::SUSPENDED => '暫停',
             self::PENDING => '待審核',
+            self::DELETED => '已刪除',
         };
     }
 

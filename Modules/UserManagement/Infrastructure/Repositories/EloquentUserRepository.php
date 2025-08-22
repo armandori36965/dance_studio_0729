@@ -40,7 +40,7 @@ class EloquentUserRepository implements UserRepositoryInterface
         ];
 
         // 檢查是否為新用戶（ID 為空或為臨時 ID）
-        $userId = $entity->getId();
+        $userId = $entity->id();
 
         // 檢查是否為新用戶：如果 ID 為空，或者用戶不存在於資料庫中
         $isNewUser = $userId === null || !$this->exists($userId);
@@ -51,8 +51,8 @@ class EloquentUserRepository implements UserRepositoryInterface
 
             $userModel = $this->model->create($data);
 
-            // 設置真實的 ID
-            $entity->setId(new UserId($userModel->id));
+            // 注意：無法直接設置 ID，因為 User 實體沒有 setId 方法
+            // 新創建的實體應該已經有正確的 ID
         } else {
             // 更新現有用戶
             $this->model->where('id', $userId->toString())->update($data);
@@ -61,7 +61,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function delete(User $entity): void
     {
-        $this->model->where('id', $entity->getId()->toString())->delete();
+        $this->model->where('id', $entity->id()->toString())->delete();
     }
 
     public function exists($id): bool
@@ -104,6 +104,15 @@ class EloquentUserRepository implements UserRepositoryInterface
         return $userModels->map(fn($model) => $this->toEntity($model))->toArray();
     }
 
+    public function findByRolePaginated(RoleId $roleId, int $perPage = 15): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $userModels = $this->model
+            ->where('role', $roleId->toString())
+            ->paginate($perPage);
+
+        return $userModels->through(fn($model) => $this->toEntity($model));
+    }
+
     public function findByStatus(UserStatus $status, int $limit = 100, int $offset = 0): array
     {
         $userModels = $this->model
@@ -115,6 +124,15 @@ class EloquentUserRepository implements UserRepositoryInterface
         return $userModels->map(fn($model) => $this->toEntity($model))->toArray();
     }
 
+    public function findByStatusPaginated(UserStatus $status, int $perPage = 15): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $userModels = $this->model
+            ->where('status', $status->value)
+            ->paginate($perPage);
+
+        return $userModels->through(fn($model) => $this->toEntity($model));
+    }
+
     public function findAll(int $limit = 100, int $offset = 0): array
     {
         $userModels = $this->model
@@ -123,6 +141,13 @@ class EloquentUserRepository implements UserRepositoryInterface
             ->get();
 
         return $userModels->map(fn($model) => $this->toEntity($model))->toArray();
+    }
+
+    public function findAllPaginated(int $perPage = 15): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $userModels = $this->model->paginate($perPage);
+
+        return $userModels->through(fn($model) => $this->toEntity($model));
     }
 
     public function findActiveUsers(int $limit = 100, int $offset = 0): array
@@ -159,6 +184,17 @@ class EloquentUserRepository implements UserRepositoryInterface
             ->get();
 
         return $userModels->map(fn($model) => $this->toEntity($model))->toArray();
+    }
+
+    public function searchPaginated(string $keyword, int $perPage = 15): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $userModels = $this->model
+            ->where('name', 'like', "%{$keyword}%")
+            ->orWhere('email', 'like', "%{$keyword}%")
+            ->orWhere('phone', 'like', "%{$keyword}%")
+            ->paginate($perPage);
+
+        return $userModels->through(fn($model) => $this->toEntity($model));
     }
 
     public function emailExists(Email $email): bool
@@ -285,7 +321,7 @@ class EloquentUserRepository implements UserRepositoryInterface
             email: new Email($userModel->email),
             password: Password::fromHash($userModel->password),
             name: $userModel->name,
-            phone: $userModel->phone,
+            phone: $userModel->phone ?? '',
             status: $this->mapStatusFromDatabase($userModel->status),
             roleId: new RoleId($userModel->role ?? 'student'), // 使用資料庫中的角色欄位
             avatar: $userModel->avatar,

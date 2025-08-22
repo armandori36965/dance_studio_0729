@@ -26,8 +26,6 @@ class Campus extends AggregateRoot
     private Email $email;
     private ?string $description;
     private string $status;
-    private \DateTimeImmutable $createdAt;
-    private \DateTimeImmutable $updatedAt;
 
     private function __construct(
         CampusId $id,
@@ -37,7 +35,7 @@ class Campus extends AggregateRoot
         Email $email,
         ?string $description = null
     ) {
-        $this->setId($id);
+        $this->id = $id;
         $this->name = $name;
         $this->address = $address;
         $this->phone = $phone;
@@ -67,7 +65,7 @@ class Campus extends AggregateRoot
             $description
         );
 
-        $campus->recordEvent(new CampusCreated($campus->getId()));
+        $campus->recordEvent(new CampusCreated($campus->id()));
         return $campus;
     }
 
@@ -82,7 +80,7 @@ class Campus extends AggregateRoot
         ?string $description = null
     ): void {
         if ($this->status === 'deleted') {
-            throw new CampusCannotBeUpdatedException($this->getId());
+            throw new CampusCannotBeUpdatedException($this->id());
         }
 
         $this->name = $name;
@@ -92,7 +90,7 @@ class Campus extends AggregateRoot
         $this->description = $description;
         $this->updatedAt = new \DateTimeImmutable();
 
-        $this->recordEvent(new CampusUpdated($this->getId()));
+        $this->recordEvent(new CampusUpdated($this->id()));
     }
 
     /**
@@ -101,13 +99,13 @@ class Campus extends AggregateRoot
     public function delete(): void
     {
         if ($this->status === 'deleted') {
-            throw new CampusCannotBeDeletedException($this->id);
+            throw new CampusCannotBeDeletedException($this->id());
         }
 
         $this->status = 'deleted';
         $this->updatedAt = new \DateTimeImmutable();
 
-        $this->recordEvent(new CampusDeleted($this->id));
+        $this->recordEvent(new CampusDeleted($this->id()));
     }
 
     /**
@@ -116,13 +114,13 @@ class Campus extends AggregateRoot
     public function activate(): void
     {
         if ($this->status === 'deleted') {
-            throw new CampusCannotBeUpdatedException($this->id);
+            throw new CampusCannotBeUpdatedException($this->id());
         }
 
         $this->status = 'active';
         $this->updatedAt = new \DateTimeImmutable();
 
-        $this->recordEvent(new CampusUpdated($this->id));
+        $this->recordEvent(new CampusUpdated($this->id()));
     }
 
     /**
@@ -131,13 +129,13 @@ class Campus extends AggregateRoot
     public function deactivate(): void
     {
         if ($this->status === 'deleted') {
-            throw new CampusCannotBeUpdatedException($this->id);
+            throw new CampusCannotBeUpdatedException($this->id());
         }
 
         $this->status = 'inactive';
         $this->updatedAt = new \DateTimeImmutable();
 
-        $this->recordEvent(new CampusUpdated($this->id));
+        $this->recordEvent(new CampusUpdated($this->id()));
     }
 
     /**
@@ -207,7 +205,7 @@ class Campus extends AggregateRoot
      */
     public function recordedEvents(): array
     {
-        return $this->getDomainEvents();
+        return parent::recordedEvents();
     }
 
     /**
@@ -215,6 +213,6 @@ class Campus extends AggregateRoot
      */
     public function clearRecordedEvents(): void
     {
-        $this->clearDomainEvents();
+        parent::clearRecordedEvents();
     }
 }

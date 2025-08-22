@@ -12,6 +12,6 @@ use Modules\CampusManagement\Http\Controllers\CampusController;
 |
 */
 
-Route::prefix('campusmanagement')->name('campusmanagement.')->group(function () {
+Route::middleware(['auth:sanctum'])->prefix('v1/campusmanagement')->name('api.campusmanagement.')->group(function () {
     Route::apiResource('campuses', CampusController::class);
 });

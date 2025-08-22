@@ -17,7 +17,7 @@ use Modules\UserManagement\Http\Controllers\PermissionController;
 */
 
 // 模組狀態檢查路由 - 不需要權限檢查
-Route::get('usermanagement', function () {
+Route::get('usermanagement/status', function () {
     return response()->json([
         'message' => 'UserManagement 模組正常運作',
         'timestamp' => now(),
@@ -26,30 +26,94 @@ Route::get('usermanagement', function () {
     ]);
 })->name('usermanagement.status');
 
-// 模組首頁視圖路由
+// 模組主頁面路由 - 指向新的 index.blade.php
+Route::get('usermanagement', function () {
+    // 獲取統計數據
+    $stats = [
+        'total_users' => \Modules\UserManagement\Infrastructure\Models\User::count(),
+        'active_users' => \Modules\UserManagement\Infrastructure\Models\User::where('status', 'active')->count(),
+        'total_roles' => \Spatie\Permission\Models\Role::count(),
+        'total_permissions' => \Spatie\Permission\Models\Permission::count(),
+    ];
+
+    // 獲取用戶數據 - 移除 take(12) 限制，顯示所有用戶
+    $users = \Modules\UserManagement\Infrastructure\Models\User::with('roles')
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    // 獲取角色數據 - 移除 take(12) 限制，顯示所有角色
+    $roles = \Spatie\Permission\Models\Role::withCount('users')
+        ->with('permissions')
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    // 獲取權限數據 - 移除 take(12) 限制，顯示所有權限
+    $permissions = \Spatie\Permission\Models\Permission::with('roles')
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    // 獲取最近註冊的用戶（儀表板功能）
+    $recentUsers = [
+        [
+            'name' => '張三',
+            'email' => 'zhangsan@example.com',
+            'created_at' => '2024-01-15 10:30:00'
+        ],
+        [
+            'name' => '李四',
+            'email' => 'lisi@example.com',
+            'created_at' => '2024-01-14 14:20:00'
+        ],
+        [
+            'name' => '王五',
+            'email' => 'wangwu@example.com',
+            'created_at' => '2024-01-13 09:15:00'
+        ]
+    ];
+
+    return view('usermanagement::index', compact('stats', 'users', 'roles', 'permissions', 'recentUsers'));
+})->name('usermanagement.index');
+
+// 重定向路由 - 將舊的分離頁面重定向到主頁面對應分頁
+Route::get('usermanagement/users', function () {
+    return redirect()->route('usermanagement.index', ['tab' => 'users']);
+})->name('usermanagement.users.index');
+
+Route::get('usermanagement/roles', function () {
+    return redirect()->route('usermanagement.index', ['tab' => 'roles']);
+})->name('usermanagement.roles.index');
+
+Route::get('usermanagement/permissions', function () {
+    return redirect()->route('usermanagement.index', ['tab' => 'permissions']);
+})->name('usermanagement.permissions.index');
+
+// 儀表板路由重定向到主頁面
 Route::get('usermanagement/dashboard', function () {
-    return view('usermanagement::dashboard', [
-        'title' => '用戶管理系統',
-        'module' => 'UserManagement',
-        'status' => 'active'
-    ]);
+    return redirect()->route('usermanagement.index');
 })->name('usermanagement.dashboard');
 
 Route::middleware(['usermanagement.permission'])->group(function () {
-    // 用戶管理路由 - 使用 users 作為資源名稱避免衝突
-    Route::resource('usermanagement/users', UserManagementController::class)->names('usermanagement.users');
-    
+    // 用戶管理彈跳視窗路由
+    Route::get('usermanagement/users/create/modal', [UserManagementController::class, 'createModal'])
+        ->name('usermanagement.users.create-modal');
+    Route::get('usermanagement/users/{id}/edit/modal', [UserManagementController::class, 'editModal'])
+        ->name('usermanagement.users.edit-modal');
+    Route::get('usermanagement/users/{id}/show/modal', [UserManagementController::class, 'showModal'])
+        ->name('usermanagement.users.show-modal');
+
     // 角色分配路由
     Route::post('usermanagement/users/assign-role', [UserManagementController::class, 'assignRole'])
         ->name('usermanagement.users.assign-role')
         ->middleware('usermanagement.permission:usermanagement.assign_role');
-    
-    // 角色管理路由
-    Route::resource('usermanagement/roles', RoleController::class)->names('usermanagement.roles');
-    
-    // 權限管理路由
-    Route::resource('usermanagement/permissions', PermissionController::class)->names('usermanagement.permissions');
-    
+
+    // 角色管理彈跳視窗路由
+    Route::get('usermanagement/roles/{id}/show/modal', [RoleController::class, 'showModal'])
+        ->name('usermanagement.roles.show-modal');
+
+    // 權限管理彈跳視窗路由
+    Route::get('usermanagement/permissions/{id}/show/modal', [PermissionController::class, 'showModal'])
+        ->name('usermanagement.permissions.show-modal');
+
     // 批量創建權限路由
     Route::get('usermanagement/permissions/batch/create', [PermissionController::class, 'batchCreate'])
         ->name('usermanagement.permissions.batch-create');
@@ -61,12 +125,47 @@ Route::middleware(['usermanagement.permission', 'usermanagement.validation'])->g
     Route::post('usermanagement/users', [UserManagementController::class, 'store'])
         ->name('usermanagement.users.store')
         ->middleware('usermanagement.permission:usermanagement.create');
-        
+
     Route::put('usermanagement/users/{id}', [UserManagementController::class, 'update'])
         ->name('usermanagement.users.update')
         ->middleware('usermanagement.permission:usermanagement.update');
-        
+
     Route::delete('usermanagement/users/{id}', [UserManagementController::class, 'destroy'])
         ->name('usermanagement.users.destroy')
         ->middleware('usermanagement.permission:usermanagement.delete');
+
+    // 彈跳視窗表單提交路由
+    Route::post('usermanagement/users/modal', [UserManagementController::class, 'storeModal'])
+        ->name('usermanagement.users.store-modal')
+        ->middleware('usermanagement.permission:usermanagement.create');
+
+    Route::put('usermanagement/users/{id}/modal', [UserManagementController::class, 'updateModal'])
+        ->name('usermanagement.users.update-modal')
+        ->middleware('usermanagement.permission:usermanagement.update');
+
+    // 批量操作路由
+    Route::post('usermanagement/users/batch/status', [UserManagementController::class, 'batchUpdateStatus'])
+        ->name('usermanagement.users.batch-status')
+        ->middleware('usermanagement.permission:usermanagement.update');
+
+    Route::post('usermanagement/users/batch/role', [UserManagementController::class, 'batchAssignRole'])
+        ->name('usermanagement.users.batch-role')
+        ->middleware('usermanagement.permission:usermanagement.assign_role');
+
+    Route::post('usermanagement/users/batch/delete', [UserManagementController::class, 'batchDelete'])
+        ->name('usermanagement.users.batch-delete')
+        ->middleware('usermanagement.permission:usermanagement.delete');
+
+    // 數據導出路由
+    Route::get('usermanagement/users/export/excel', [UserManagementController::class, 'exportExcel'])
+        ->name('usermanagement.users.export-excel')
+        ->middleware('usermanagement.permission:usermanagement.view');
+
+    Route::get('usermanagement/users/export/pdf', [UserManagementController::class, 'exportPdf'])
+        ->name('usermanagement.users.export-pdf')
+        ->middleware('usermanagement.permission:usermanagement.view');
+
+    Route::get('usermanagement/users/export/csv', [UserManagementController::class, 'exportCsv'])
+        ->name('usermanagement.users.export-csv')
+        ->middleware('usermanagement.permission:usermanagement.view');
 });

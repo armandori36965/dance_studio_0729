@@ -15,9 +15,15 @@ use Modules\AttendanceManagement\Http\Controllers\AttendanceManagementController
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('attendancemanagement', AttendanceManagementController::class)->names('attendancemanagement');
-    
+    Route::apiResource('attendancemanagement', AttendanceManagementController::class)->names([
+        'index' => 'api.attendancemanagement.index',
+        'store' => 'api.attendancemanagement.store',
+        'show' => 'api.attendancemanagement.show',
+        'update' => 'api.attendancemanagement.update',
+        'destroy' => 'api.attendancemanagement.destroy',
+    ]);
+
     // 獲取課程學生列表
     Route::get('attendancemanagement/course-students', [AttendanceManagementController::class, 'getCourseStudents'])
-        ->name('attendancemanagement.course-students');
+        ->name('api.attendancemanagement.course-students');
 });

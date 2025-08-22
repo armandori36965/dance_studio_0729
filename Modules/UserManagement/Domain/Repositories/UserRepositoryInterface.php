@@ -7,6 +7,7 @@ use Modules\Shared\Domain\ValueObjects\UserId;
 use Modules\UserManagement\Domain\ValueObjects\Email;
 use Modules\UserManagement\Domain\ValueObjects\RoleId;
 use Modules\Shared\Domain\Enums\UserStatus;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * 用戶儲存庫介面
@@ -30,14 +31,29 @@ interface UserRepositoryInterface
     public function findByRole(RoleId $roleId, int $limit = 100, int $offset = 0): array;
 
     /**
+     * 根據角色查找用戶列表（分頁）
+     */
+    public function findByRolePaginated(RoleId $roleId, int $perPage = 15): LengthAwarePaginator;
+
+    /**
      * 根據狀態查找用戶列表
      */
     public function findByStatus(UserStatus $status, int $limit = 100, int $offset = 0): array;
 
     /**
+     * 根據狀態查找用戶列表（分頁）
+     */
+    public function findByStatusPaginated(UserStatus $status, int $perPage = 15): LengthAwarePaginator;
+
+    /**
      * 查找所有用戶
      */
     public function findAll(int $limit = 100, int $offset = 0): array;
+
+    /**
+     * 查找所有用戶（分頁）
+     */
+    public function findAllPaginated(int $perPage = 15): LengthAwarePaginator;
 
     /**
      * 查找活躍用戶
@@ -63,6 +79,11 @@ interface UserRepositoryInterface
      * 搜尋用戶
      */
     public function search(string $keyword, int $limit = 100, int $offset = 0): array;
+
+    /**
+     * 搜尋用戶（分頁）
+     */
+    public function searchPaginated(string $keyword, int $perPage = 15): LengthAwarePaginator;
 
     /**
      * 檢查 Email 是否已存在

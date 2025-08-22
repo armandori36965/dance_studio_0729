@@ -2,7 +2,7 @@
 
 namespace Modules\UserManagement\Domain\ValueObjects;
 
-use Modules\Shared\Domain\Entities\ValueObject;
+use Modules\Shared\Domain\ValueObjects\ValueObject;
 use Modules\Shared\Domain\Exceptions\InvalidOperationException;
 
 /**
@@ -162,6 +162,14 @@ class Password extends ValueObject
     }
 
     /**
+     * 實現 ValueObject 的抽象方法
+     */
+    public function value(): string
+    {
+        return $this->hashedValue;
+    }
+
+    /**
      * 獲取雜湊值
      */
     public function getHash(): string
@@ -214,7 +222,7 @@ class Password extends ValueObject
     /**
      * 比較兩個密碼是否相等
      */
-    public function equals(ValueObject $other): bool
+    public function equals(?ValueObject $other): bool
     {
         if (!$other instanceof Password) {
             return false;

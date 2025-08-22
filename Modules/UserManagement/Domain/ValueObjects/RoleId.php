@@ -2,7 +2,7 @@
 
 namespace Modules\UserManagement\Domain\ValueObjects;
 
-use Modules\Shared\Domain\Entities\ValueObject;
+use Modules\Shared\Domain\ValueObjects\ValueObject;
 use Modules\Shared\Domain\Exceptions\InvalidOperationException;
 
 /**
@@ -52,6 +52,14 @@ class RoleId extends ValueObject
         if (!preg_match('/^[a-zA-Z0-9_-]+$/', $roleId)) {
             throw new InvalidOperationException('角色 ID 只能包含字母、數字、底線和連字符');
         }
+    }
+
+    /**
+     * 實現 ValueObject 的抽象方法
+     */
+    public function value(): string
+    {
+        return $this->value;
     }
 
     /**
@@ -173,7 +181,7 @@ class RoleId extends ValueObject
     /**
      * 比較兩個角色 ID 是否相等
      */
-    public function equals(ValueObject $other): bool
+    public function equals(?ValueObject $other): bool
     {
         if (!$other instanceof RoleId) {
             return false;

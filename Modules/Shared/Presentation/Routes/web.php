@@ -7,9 +7,25 @@ use Illuminate\Support\Facades\Route;
 | Shared Module Web Routes
 |--------------------------------------------------------------------------
 |
-| 這裡定義 Shared 模組的網頁路由
+| Here is where you can register web routes for the Shared module.
+| These routes are loaded by the RouteServiceProvider.
 |
 */
+
+// 權限測試路由
+Route::prefix('admin/test')->name('admin.test.')->group(function () {
+    Route::get('/permissions', function () {
+        return view('shared::admin.test-permissions');
+    })->name('permissions');
+
+    Route::get('/components', function () {
+        return view('shared::admin.test-components');
+    })->name('components');
+
+    Route::get('/performance', function () {
+        return view('shared::admin.test-performance');
+    })->name('performance');
+});
 
 // 錯誤頁面路由
 Route::get('/error/unauthorized', function () {

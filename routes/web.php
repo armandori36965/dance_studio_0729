@@ -14,8 +14,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    // 檢查用戶是否已登入
+    if (!\Illuminate\Support\Facades\Auth::check()) {
+        return redirect('/login');
+    }
+
+    // 已登入用戶重定向到儀表板
+    return redirect('/dashboard');
+})->name('home');
 
 // 登入路由
 Route::get('/login', function () {
@@ -129,31 +135,40 @@ Route::post('/register', function () {
     }
 })->name('register.post');
 
-// 登出路由
-Route::post('/logout', function () {
-    session()->forget(['auth', 'user_id', 'user', 'role']);
-    return redirect('/login');
-})->name('logout');
+// 需要認證的路由組
+Route::middleware(['auth'])->group(function () {
+    // 管理後台路由
+    Route::get('/dashboard', function () {
+        return view('shared::admin.dashboard');
+    })->name('dashboard');
 
-// 測試 session 路由
-Route::get('/test-session', function () {
-    return response()->json([
-        'auth' => session('auth'),
-        'user_id' => session('user_id'),
-        'user' => session('user'),
-        'all_session' => session()->all()
-    ]);
+    // 聯絡我們路由
+    Route::get('/contact', function () {
+        return view('shared::contact');
+    })->name('contact');
+
+    // 測試路由
+    Route::get('/test-auth', function () {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        return response()->json([
+            'authenticated' => true,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'has_roles' => method_exists($user, 'getRoleNames'),
+                'has_permissions' => method_exists($user, 'getAllPermissions')
+            ]
+        ]);
+    })->name('test.auth');
+
+    // 登出路由
+    Route::post('/logout', function () {
+        \Illuminate\Support\Facades\Auth::logout();
+        session()->flush();
+        return redirect('/login')->with('success', '已成功登出');
+    })->name('logout');
 });
-
-// 管理後台路由 - 使用新的路徑避免衝突
-Route::get('/dashboard', function () {
-    return view('shared::admin.dashboard');
-})->name('dashboard');
-
-// 聯絡我們路由
-Route::get('/contact', function () {
-    return view('shared::contact');
-})->name('contact');
 
 // 載入模組路由
 if (file_exists(__DIR__ . '/../Modules/Shared/Presentation/Routes/web.php')) {

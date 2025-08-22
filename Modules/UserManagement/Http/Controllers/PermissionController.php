@@ -41,108 +41,15 @@ class PermissionController extends BaseController
     }
 
     /**
-     * 顯示創建權限表單
+     * 顯示權限詳情（彈跳視窗）
      */
-    public function create(): View
-    {
-        $modules = [
-            'usermanagement' => '用戶管理',
-            'campusmanagement' => '校區管理',
-            'coursemanagement' => '課程管理',
-            'attendancemanagement' => '出勤管理',
-            'financialmanagement' => '財務管理',
-            'systemadministration' => '系統管理'
-        ];
-        return view('usermanagement::permissions.create', compact('modules'));
-    }
-
-    /**
-     * 儲存新權限
-     */
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:permissions,name',
-            'display_name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
-            'module' => 'required|string|max:100',
-            'guard_name' => 'required|string|max:100'
-        ]);
-
-        try {
-            $permission = Permission::create([
-                'name' => $request->name,
-                'display_name' => $request->display_name,
-                'description' => $request->description,
-                'module' => $request->module,
-                'guard_name' => $request->guard_name,
-            ]);
-
-            $this->notificationService->success('權限創建成功');
-            return redirect()->route('usermanagement.permissions.index');
-        } catch (\Exception $e) {
-            $this->notificationService->error('權限創建失敗: ' . $e->getMessage());
-            return back()->withInput();
-        }
-    }
-
-    /**
-     * 顯示指定權限
-     */
-    public function show(int $id): View
+    public function showModal(int $id): View
     {
         $permission = Permission::with(['roles', 'users'])->findOrFail($id);
-        return view('usermanagement::permissions.show', compact('permission'));
+        return view('usermanagement::permissions.show-modal', compact('permission'));
     }
 
-    /**
-     * 顯示編輯權限表單
-     */
-    public function edit(int $id): View
-    {
-        $permission = Permission::findOrFail($id);
-        $modules = [
-            'usermanagement' => '用戶管理',
-            'campusmanagement' => '校區管理',
-            'coursemanagement' => '課程管理',
-            'attendancemanagement' => '出勤管理',
-            'financialmanagement' => '財務管理',
-            'systemadministration' => '系統管理'
-        ];
-        return view('usermanagement::permissions.edit', compact('permission', 'modules'));
-    }
 
-    /**
-     * 更新指定權限
-     */
-    public function update(Request $request, int $id): RedirectResponse
-    {
-        $permission = Permission::findOrFail($id);
-
-        $request->validate([
-            'name' => 'required|string|max:255|unique:permissions,name,' . $id,
-            'display_name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
-            'module' => 'required|string|max:100',
-            'guard_name' => 'required|string|max:100'
-        ]);
-
-        try {
-            $permission->update([
-                'name' => $request->name,
-                'display_name' => $request->display_name,
-                'description' => $request->description,
-                'module' => $request->module,
-                'guard_name' => $request->guard_name,
-            ]);
-
-            $this->notificationService->success('權限更新成功');
-            return redirect()->route('usermanagement.permissions.index');
-        } catch (\Exception $e) {
-            $this->notificationService->error('權限更新失敗: ' . $e->getMessage());
-            return back()->withInput();
-        }
-    }
 
     /**
      * 刪除指定權限

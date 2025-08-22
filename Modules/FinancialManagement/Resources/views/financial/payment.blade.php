@@ -5,12 +5,10 @@
 @section('content')
     <div class="content-wrapper">
         @section('page_title', '處理付款')
-@section('breadcrumb')
-    <a href="{{ route('financialmanagement.financial.index') }}">財務管理</a>
-    處理付款
+@section('breadcrumb')\n    <li class="breadcrumb-item"><a href="{{ route('financialmanagement.financial.index') }}">財務管理</a></li>\n    <li class="breadcrumb-item active">處理付款
 @endsection
 
-<section class="content">
+</li><section class="content">
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-md-12">
@@ -93,9 +91,7 @@
                     </div>
                 </div>
             </div>
-        </section>
-    </div>
-@endsection
+        </section>\n@endsection
 
 @push('scripts')
     <script>

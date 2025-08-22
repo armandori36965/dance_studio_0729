@@ -3,7 +3,7 @@
 namespace Modules\UserManagement\Domain\Entities;
 
 use Modules\Shared\Domain\Entities\AggregateRoot;
-use Modules\Shared\Domain\ValueObjects\RoleId;
+use Modules\UserManagement\Domain\ValueObjects\RoleId;
 use Modules\UserManagement\Domain\Events\RoleCreated;
 use Modules\UserManagement\Domain\Events\RoleUpdated;
 use Modules\UserManagement\Domain\Events\RoleDeleted;
@@ -18,13 +18,28 @@ class Role extends AggregateRoot
     private string $description;
     private bool $isActive;
     private array $permissions;
-    private \DateTimeImmutable $createdAt;
-    private \DateTimeImmutable $updatedAt;
 
     /**
      * 私有建構函數，強制使用工廠方法
      */
-    private function __construct() {}
+    private function __construct(
+        RoleId $id,
+        string $name,
+        string $displayName,
+        string $description,
+        bool $isActive,
+        array $permissions
+    ) {
+        // 由於繼承結構的限制，我們需要初始化父類的 id 屬性
+        $this->id = new \Modules\Shared\Domain\ValueObjects\UserId($id->value());
+        $this->name = $name;
+        $this->displayName = $displayName;
+        $this->description = $description;
+        $this->isActive = $isActive;
+        $this->permissions = $permissions;
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
+    }
 
     /**
      * 創建新角色
@@ -45,19 +60,18 @@ class Role extends AggregateRoot
             throw new \InvalidArgumentException('顯示名稱不能為空');
         }
 
-        $role = new self();
-        $role->setId(RoleId::generate());
-        $role->name = trim($name);
-        $role->displayName = trim($displayName);
-        $role->description = $description;
-        $role->isActive = true;
-        $role->permissions = $permissions;
-        $role->createdAt = new \DateTimeImmutable();
-        $role->updatedAt = new \DateTimeImmutable();
+        $role = new self(
+            RoleId::generate(),
+            trim($name),
+            trim($displayName),
+            $description,
+            true,
+            $permissions
+        );
 
         // 記錄領域事件
         $role->recordEvent(new RoleCreated(
-            $role->getId(),
+            $role->sharedRoleId(),
             $role->name,
             $role->displayName
         ));
@@ -78,13 +92,7 @@ class Role extends AggregateRoot
         \DateTimeImmutable $createdAt,
         \DateTimeImmutable $updatedAt
     ): self {
-        $role = new self();
-        $role->setId($id);
-        $role->name = $name;
-        $role->displayName = $displayName;
-        $role->description = $description;
-        $role->isActive = $isActive;
-        $role->permissions = $permissions;
+        $role = new self($id, $name, $displayName, $description, $isActive, $permissions);
         $role->createdAt = $createdAt;
         $role->updatedAt = $updatedAt;
 
@@ -106,7 +114,7 @@ class Role extends AggregateRoot
 
         // 記錄領域事件
         $this->recordEvent(new RoleUpdated(
-            $this->getId(),
+            $this->sharedRoleId(),
             $this->name,
             $this->displayName
         ));
@@ -125,7 +133,7 @@ class Role extends AggregateRoot
         $this->updatedAt = new \DateTimeImmutable();
 
         $this->recordEvent(new RoleUpdated(
-            $this->getId(),
+            $this->sharedRoleId(),
             $this->name,
             $this->displayName
         ));
@@ -144,7 +152,7 @@ class Role extends AggregateRoot
         $this->updatedAt = new \DateTimeImmutable();
 
         $this->recordEvent(new RoleUpdated(
-            $this->getId(),
+            $this->sharedRoleId(),
             $this->name,
             $this->displayName
         ));
@@ -156,7 +164,7 @@ class Role extends AggregateRoot
     public function delete(): void
     {
         $this->recordEvent(new RoleDeleted(
-            $this->getId(),
+            $this->sharedRoleId(),
             $this->name
         ));
     }
@@ -179,7 +187,7 @@ class Role extends AggregateRoot
             $this->updatedAt = new \DateTimeImmutable();
 
             $this->recordEvent(new RoleUpdated(
-                $this->getId(),
+                $this->sharedRoleId(),
                 $this->name,
                 $this->displayName
             ));
@@ -198,7 +206,7 @@ class Role extends AggregateRoot
             $this->updatedAt = new \DateTimeImmutable();
 
             $this->recordEvent(new RoleUpdated(
-                $this->getId(),
+                $this->sharedRoleId(),
                 $this->name,
                 $this->displayName
             ));
@@ -206,9 +214,17 @@ class Role extends AggregateRoot
     }
 
     // Getters
-    public function id(): RoleId
+    public function roleId(): RoleId
     {
-        return $this->getId();
+        return RoleId::fromString($this->id->value());
+    }
+
+    /**
+     * 取得共享的 RoleId（用於事件）
+     */
+    private function sharedRoleId(): \Modules\Shared\Domain\ValueObjects\RoleId
+    {
+        return new \Modules\Shared\Domain\ValueObjects\RoleId($this->id->value());
     }
 
     public function name(): string

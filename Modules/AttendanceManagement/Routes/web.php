@@ -15,14 +15,22 @@ use Modules\AttendanceManagement\Http\Controllers\AttendanceManagementController
 */
 
 Route::group([], function () {
-    Route::resource('attendancemanagement', AttendanceManagementController::class)->names('attendancemanagement');
-    
+    Route::resource('attendancemanagement', AttendanceManagementController::class)->names([
+        'index' => 'attendancemanagement.index',
+        'create' => 'attendancemanagement.create',
+        'store' => 'attendancemanagement.store',
+        'show' => 'attendancemanagement.show',
+        'edit' => 'attendancemanagement.edit',
+        'update' => 'attendancemanagement.update',
+        'destroy' => 'attendancemanagement.destroy',
+    ]);
+
     // 批次標記相關路由
     Route::get('attendancemanagement/batch-mark', [AttendanceManagementController::class, 'batchMarkForm'])
         ->name('attendancemanagement.batch-mark-form');
     Route::post('attendancemanagement/batch-mark', [AttendanceManagementController::class, 'batchMark'])
         ->name('attendancemanagement.batch-mark');
-    
+
     // 報表相關路由
     Route::get('attendancemanagement/reports', [AttendanceManagementController::class, 'reports'])
         ->name('attendancemanagement.reports');

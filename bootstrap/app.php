@@ -14,8 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // 註冊強制 UTF-8 編碼中間件
         $middleware->alias([
             'force.utf8' => \Modules\Shared\Http\Middleware\ForceUtf8::class,
+            'auth' => \App\Http\Middleware\Authenticate::class,
         ]);
-        
+
         // 全域套用 UTF-8 中間件
         $middleware->web(append: [
             \Modules\Shared\Http\Middleware\ForceUtf8::class,
@@ -38,13 +39,13 @@ return Application::configure(basePath: dirname(__DIR__))
         App\Providers\AuthServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         \Modules\Shared\Providers\Utf8ServiceProvider::class,
-        
+
         // 模組服務提供者（必須在 Laravel Modules 之前註冊）
         App\Providers\ModulesServiceProvider::class,
-        
+
         // Laravel Modules 服務提供者
         \Nwidart\Modules\LaravelModulesServiceProvider::class,
-        
+
         // Shared 模組服務提供者
         \Modules\Shared\Providers\SharedServiceProvider::class,
     ])

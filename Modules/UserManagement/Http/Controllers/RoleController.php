@@ -41,102 +41,15 @@ class RoleController extends BaseController
     }
 
     /**
-     * 顯示創建角色表單
+     * 顯示角色詳情（彈跳視窗）
      */
-    public function create(): View
-    {
-        $permissions = Permission::all()->groupBy('module');
-        return view('usermanagement::roles.create', compact('permissions'));
-    }
-
-    /**
-     * 儲存新角色
-     */
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name',
-            'display_name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
-            'permissions' => 'array',
-            'permissions.*' => 'exists:permissions,id'
-        ]);
-
-        try {
-            $role = Role::create([
-                'name' => $request->name,
-                'display_name' => $request->display_name,
-                'description' => $request->description,
-            ]);
-
-            if ($request->has('permissions')) {
-                $permissions = Permission::whereIn('id', $request->permissions)->get();
-                $role->syncPermissions($permissions);
-            }
-
-            $this->notificationService->success('角色創建成功');
-            return redirect()->route('usermanagement.roles.index');
-        } catch (\Exception $e) {
-            $this->notificationService->error('角色創建失敗: ' . $e->getMessage());
-            return back()->withInput();
-        }
-    }
-
-    /**
-     * 顯示指定角色
-     */
-    public function show(int $id): View
+    public function showModal(int $id): View
     {
         $role = Role::with('permissions', 'users')->findOrFail($id);
-        return view('usermanagement::roles.show', compact('role'));
+        return view('usermanagement::roles.show-modal', compact('role'));
     }
 
-    /**
-     * 顯示編輯角色表單
-     */
-    public function edit(int $id): View
-    {
-        $role = Role::with('permissions')->findOrFail($id);
-        $permissions = Permission::all()->groupBy('module');
-        return view('usermanagement::roles.edit', compact('role', 'permissions'));
-    }
 
-    /**
-     * 更新指定角色
-     */
-    public function update(Request $request, int $id): RedirectResponse
-    {
-        $role = Role::findOrFail($id);
-
-        $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name,' . $id,
-            'display_name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
-            'permissions' => 'array',
-            'permissions.*' => 'exists:permissions,id'
-        ]);
-
-        try {
-            $role->update([
-                'name' => $request->name,
-                'display_name' => $request->display_name,
-                'description' => $request->description,
-            ]);
-
-            if ($request->has('permissions')) {
-                $permissions = Permission::whereIn('id', $request->permissions)->get();
-                $role->syncPermissions($permissions);
-            } else {
-                $role->syncPermissions([]);
-            }
-
-            $this->notificationService->success('角色更新成功');
-            return redirect()->route('usermanagement.roles.index');
-        } catch (\Exception $e) {
-            $this->notificationService->error('角色更新失敗: ' . $e->getMessage());
-            return back()->withInput();
-        }
-    }
 
     /**
      * 刪除指定角色

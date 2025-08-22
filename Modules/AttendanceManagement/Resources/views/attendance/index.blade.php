@@ -84,6 +84,4 @@
                     </div>
                 </div>
             </div>
-        </section>
-    </div>
-@endsection
+        </section>\n@endsection

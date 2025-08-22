@@ -5,6 +5,7 @@ namespace Modules\Shared\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Blade;
 use Modules\Shared\Infrastructure\Security\PermissionService;
 use Modules\Shared\Infrastructure\Security\JwtService;
 use Modules\Shared\Infrastructure\Security\DataEncryptionService;
@@ -104,6 +105,24 @@ class SharedServiceProvider extends ServiceProvider
             $view->with('appName', config('app.name'));
             $view->with('appVersion', config('app.version', '1.0.0'));
         });
+
+        // 註冊權限檢查組件
+        $this->registerPermissionComponents();
+    }
+
+    /**
+     * 註冊權限檢查組件
+     */
+    private function registerPermissionComponents(): void
+    {
+        // 單一權限檢查組件
+        Blade::component('shared::components.permissions.check', 'permission-check');
+
+        // 多權限檢查組件
+        Blade::component('shared::components.permissions.check-any', 'permission-check-any');
+
+        // 角色檢查組件
+        Blade::component('shared::components.permissions.check-role', 'permission-check-role');
     }
 
     /**

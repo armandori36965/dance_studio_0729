@@ -15,5 +15,11 @@ use Modules\UserManagement\Http\Controllers\UserManagementController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('usermanagement', UserManagementController::class)->names('usermanagement');
+    Route::apiResource('usermanagement', UserManagementController::class)->names([
+        'index' => 'api.usermanagement.index',
+        'store' => 'api.usermanagement.store',
+        'show' => 'api.usermanagement.show',
+        'update' => 'api.usermanagement.update',
+        'destroy' => 'api.usermanagement.destroy',
+    ]);
 });

@@ -2,7 +2,7 @@
 
 namespace Modules\UserManagement\Domain\ValueObjects;
 
-use Modules\Shared\Domain\Entities\ValueObject;
+use Modules\Shared\Domain\ValueObjects\ValueObject;
 use Modules\Shared\Domain\Exceptions\InvalidOperationException;
 
 /**
@@ -43,6 +43,14 @@ class Email extends ValueObject
     private function normalize(string $email): string
     {
         return strtolower(trim($email));
+    }
+
+    /**
+     * 實現 ValueObject 的抽象方法
+     */
+    public function value(): string
+    {
+        return $this->value;
     }
 
     /**
@@ -101,7 +109,7 @@ class Email extends ValueObject
     /**
      * 比較兩個 Email 是否相等
      */
-    public function equals(ValueObject $other): bool
+    public function equals(?ValueObject $other): bool
     {
         if (!$other instanceof Email) {
             return false;

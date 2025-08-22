@@ -15,5 +15,11 @@ use Modules\Reporting\Http\Controllers\ReportingController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('reporting', ReportingController::class)->names('reporting');
+    Route::apiResource('reporting', ReportingController::class)->names([
+        'index' => 'api.reporting.index',
+        'store' => 'api.reporting.store',
+        'show' => 'api.reporting.show',
+        'update' => 'api.reporting.update',
+        'destroy' => 'api.reporting.destroy',
+    ]);
 });

@@ -1,19 +1,9 @@
 @extends('shared::layouts.admin')
 
 @section('title', 'AdminLTE 功能測試')
+@section('page_title', 'AdminLTE 功能測試')
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">AdminLTE 功能測試</h1>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
@@ -30,7 +20,7 @@
 
                             <h4>可用的頁面：</h4>
                             <ul>
-                                <li><a href="{{ route('admin.dashboard') }}">管理後台儀表板</a></li>
+                                <li><a href="{{ route('dashboard') }}">管理後台儀表板</a></li>
                                 <li><a href="{{ route('admin.overview') }}">系統概覽</a></li>
                             </ul>
 

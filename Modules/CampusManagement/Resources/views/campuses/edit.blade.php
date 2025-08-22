@@ -1,137 +1,130 @@
 @extends('shared::layouts.admin')
 
 @section('title', '編輯校區')
+@section('page_title', '編輯校區')
 
-@section('content')
-    <div class="content-wrapper">
-        @section('page_title', '編輯校區')
 @section('breadcrumb')
-    <a href="{{ route('campusmanagement.campuses.index') }}">校區管理</a>
-    編輯校區
+    <li class="breadcrumb-item"><a href="{{ route('campusmanagement.campuses.index') }}">校區管理</a></li>
+    <li class="breadcrumb-item active">編輯校區</li>
 @endsection
 
-<section class="content">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">校區資訊</h3>
-                            </div>
-                            <form id="editCampusForm" method="POST"
-                                action="{{ route('campusmanagement.campuses.update', $campus->id) }}">
-                                @csrf
-                                @method('PUT')
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="name">校區名稱 <span class="text-danger">*</span></label>
-                                                <input type="text"
-                                                    class="form-control @error('name') is-invalid @enderror" id="name"
-                                                    name="name" value="{{ old('name', $campus->name) }}"
-                                                    placeholder="請輸入校區名稱" required>
-                                                @error('name')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="phone">聯絡電話 <span class="text-danger">*</span></label>
-                                                <input type="text"
-                                                    class="form-control @error('phone') is-invalid @enderror" id="phone"
-                                                    name="phone" value="{{ old('phone', $campus->phone) }}"
-                                                    placeholder="請輸入聯絡電話" required>
-                                                @error('phone')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="email">電子郵件 <span class="text-danger">*</span></label>
-                                                <input type="email"
-                                                    class="form-control @error('email') is-invalid @enderror" id="email"
-                                                    name="email" value="{{ old('email', $campus->email) }}"
-                                                    placeholder="請輸入電子郵件" required>
-                                                @error('email')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="address">地址 <span class="text-danger">*</span></label>
-                                                <input type="text"
-                                                    class="form-control @error('address') is-invalid @enderror"
-                                                    id="address" name="address"
-                                                    value="{{ old('address', $campus->address) }}" placeholder="請輸入完整地址"
-                                                    required>
-                                                @error('address')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="description">描述</label>
-                                        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"
-                                            rows="3" placeholder="請輸入校區描述">{{ old('description', $campus->description) }}</textarea>
-                                        @error('description')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label>狀態</label>
-                                                <div class="form-control-plaintext">
-                                                    @if ($campus->status === 'active')
-                                                        <span class="badge badge-success">活躍</span>
-                                                    @elseif($campus->status === 'inactive')
-                                                        <span class="badge badge-warning">停用</span>
-                                                    @else
-                                                        <span class="badge badge-danger">已刪除</span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label>建立時間</label>
-                                                <div class="form-control-plaintext">
-                                                    {{ $campus->createdAt }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="card-footer">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-save"></i> 更新校區
-                                    </button>
-                                    <a href="{{ route('campusmanagement.campuses.index') }}" class="btn btn-secondary">
-                                        <i class="fas fa-arrow-left"></i> 返回列表
-                                    </a>
-                                    <a href="{{ route('campusmanagement.campuses.show', $campus->id) }}"
-                                        class="btn btn-info">
-                                        <i class="fas fa-eye"></i> 查看詳情
-                                    </a>
-                                </div>
-                            </form>
+@section('content')
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">校區資訊</h3>
                         </div>
+                        <form id="editCampusForm" method="POST"
+                            action="{{ route('campusmanagement.campuses.update', $campus->id) }}">
+                            @csrf
+                            @method('PUT')
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="name">校區名稱 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                                id="name" name="name" value="{{ old('name', $campus->name) }}"
+                                                placeholder="請輸入校區名稱" required>
+                                            @error('name')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="phone">聯絡電話 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('phone') is-invalid @enderror"
+                                                id="phone" name="phone" value="{{ old('phone', $campus->phone) }}"
+                                                placeholder="請輸入聯絡電話" required>
+                                            @error('phone')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="email">電子郵件 <span class="text-danger">*</span></label>
+                                            <input type="email" class="form-control @error('email') is-invalid @enderror"
+                                                id="email" name="email" value="{{ old('email', $campus->email) }}"
+                                                placeholder="請輸入電子郵件" required>
+                                            @error('email')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="address">地址 <span class="text-danger">*</span></label>
+                                            <input type="text"
+                                                class="form-control @error('address') is-invalid @enderror" id="address"
+                                                name="address" value="{{ old('address', $campus->address) }}"
+                                                placeholder="請輸入完整地址" required>
+                                            @error('address')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="description">描述</label>
+                                    <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"
+                                        rows="3" placeholder="請輸入校區描述">{{ old('description', $campus->description) }}</textarea>
+                                    @error('description')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>狀態</label>
+                                            <div class="form-control-plaintext">
+                                                @if ($campus->status === 'active')
+                                                    <span class="badge badge-success">活躍</span>
+                                                @elseif($campus->status === 'inactive')
+                                                    <span class="badge badge-warning">停用</span>
+                                                @else
+                                                    <span class="badge badge-danger">已刪除</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>建立時間</label>
+                                            <div class="form-control-plaintext">
+                                                {{ $campus->createdAt }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 更新校區
+                                </button>
+                                <a href="{{ route('campusmanagement.campuses.index') }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> 返回列表
+                                </a>
+                                <a href="{{ route('campusmanagement.campuses.show', $campus->id) }}" class="btn btn-info">
+                                    <i class="fas fa-eye"></i> 查看詳情
+                                </a>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
-        </section>
-    </div>
+        </div>
+    </section>
 @endsection
 
 @section('scripts')

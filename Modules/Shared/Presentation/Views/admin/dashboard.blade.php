@@ -1,6 +1,11 @@
 @extends('shared::layouts.admin')
 
 @section('title', '儀表板')
+@section('page_title', '儀表板')
+
+@section('breadcrumb')
+    <li class="breadcrumb-item active">儀表板</li>
+@endsection
 
 @push('styles')
     <style>
@@ -13,12 +18,6 @@
         }
     </style>
 @endpush
-
-@section('page_title', '儀表板')
-
-@section('breadcrumb')
-    <li class="breadcrumb-item active">儀表板</li>
-@endsection
 
 @section('content')
     <!-- Main content -->
@@ -36,7 +35,7 @@
                         <div class="icon">
                             <i class="fas fa-users"></i>
                         </div>
-                        <a href="{{ route('admin.users.index') }}" class="small-box-footer">更多資訊 <i
+                        <a href="{{ route('usermanagement.users.index') }}" class="small-box-footer">更多資訊 <i
                                 class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
@@ -51,7 +50,7 @@
                         <div class="icon">
                             <i class="fas fa-chart-line"></i>
                         </div>
-                        <a href="{{ route('admin.attendance.index') }}" class="small-box-footer">更多資訊 <i
+                        <a href="{{ route('attendancemanagement.index') }}" class="small-box-footer">更多資訊 <i
                                 class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
@@ -66,7 +65,7 @@
                         <div class="icon">
                             <i class="fas fa-book"></i>
                         </div>
-                        <a href="{{ route('admin.courses.index') }}" class="small-box-footer">更多資訊 <i
+                        <a href="{{ route('courses.index') }}" class="small-box-footer">更多資訊 <i
                                 class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
@@ -81,7 +80,7 @@
                         <div class="icon">
                             <i class="fas fa-dollar-sign"></i>
                         </div>
-                        <a href="{{ route('admin.financial.payments') }}" class="small-box-footer">更多資訊 <i
+                        <a href="{{ route('financial.payments.index') }}" class="small-box-footer">更多資訊 <i
                                 class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>

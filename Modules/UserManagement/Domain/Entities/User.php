@@ -28,15 +28,34 @@ class User extends AggregateRoot
     private UserStatus $status;
     private RoleId $roleId;
     private ?string $avatar;
-    private \DateTimeImmutable $createdAt;
-    private \DateTimeImmutable $updatedAt;
     private ?\DateTimeImmutable $lastLoginAt;
     private ?\DateTimeImmutable $emailVerifiedAt;
 
     /**
      * 私有建構函數，強制使用工廠方法
      */
-    private function __construct() {}
+    private function __construct(
+        UserId $id,
+        Email $email,
+        Password $password,
+        string $name,
+        string $phone,
+        RoleId $roleId,
+        ?string $avatar = null
+    ) {
+        $this->id = $id;
+        $this->email = $email;
+        $this->password = $password;
+        $this->name = $name;
+        $this->phone = $phone;
+        $this->roleId = $roleId;
+        $this->avatar = $avatar;
+        $this->status = UserStatus::PENDING;
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
+        $this->lastLoginAt = null;
+        $this->emailVerifiedAt = null;
+    }
 
     /**
      * 創建新用戶
@@ -49,23 +68,22 @@ class User extends AggregateRoot
         RoleId $roleId,
         ?string $avatar = null
     ): self {
-        $user = new self();
-        $user->setId(UserId::generate());
-        $user->email = $email;
-        $user->password = $password;
-        $user->name = $name;
-        $user->phone = $phone;
+        $user = new self(
+            UserId::generate(),
+            $email,
+            $password,
+            $name,
+            $phone,
+            $roleId,
+            $avatar
+        );
+
+        // 設置為啟用狀態
         $user->status = UserStatus::ACTIVE;
-        $user->roleId = $roleId;
-        $user->avatar = $avatar;
-        $user->createdAt = new \DateTimeImmutable();
-        $user->updatedAt = new \DateTimeImmutable();
-        $user->lastLoginAt = null;
-        $user->emailVerifiedAt = null;
 
         // 記錄領域事件
         $user->recordEvent(new UserCreated(
-            $user->getId(),
+            $user->id(),
             $user->email,
             $user->name,
             $user->roleId
@@ -91,14 +109,18 @@ class User extends AggregateRoot
         ?\DateTimeImmutable $lastLoginAt = null,
         ?\DateTimeImmutable $emailVerifiedAt = null
     ): self {
-        $user = new self();
-        $user->setId($id);
-        $user->email = $email;
-        $user->password = $password;
-        $user->name = $name;
-        $user->phone = $phone;
+        $user = new self(
+            $id,
+            $email,
+            $password,
+            $name,
+            $phone,
+            $roleId,
+            $avatar
+        );
+
+        // 覆寫狀態和時間戳
         $user->status = $status;
-        $user->roleId = $roleId;
         $user->avatar = $avatar;
         $user->createdAt = $createdAt;
         $user->updatedAt = $updatedAt;
@@ -129,7 +151,7 @@ class User extends AggregateRoot
 
         // 記錄領域事件
         $this->recordEvent(new UserUpdated(
-            $this->getId(),
+            $this->id(),
             [
                 'name' => ['old' => $oldName, 'new' => $name],
                 'phone' => ['old' => $oldPhone, 'new' => $phone],
@@ -150,7 +172,7 @@ class User extends AggregateRoot
 
         // 記錄領域事件
         $this->recordEvent(new UserUpdated(
-            $this->getId(),
+            $this->id(),
             ['password' => 'updated']
         ));
     }
@@ -168,7 +190,7 @@ class User extends AggregateRoot
 
         // 記錄領域事件
         $this->recordEvent(new RoleAssigned(
-            $this->getId(),
+            $this->id(),
             $oldRoleId,
             $newRoleId
         ));
@@ -188,7 +210,7 @@ class User extends AggregateRoot
 
         // 記錄領域事件
         $this->recordEvent(new UserUpdated(
-            $this->getId(),
+            $this->id(),
             ['status' => ['old' => $this->status->value, 'new' => UserStatus::ACTIVE->value]]
         ));
     }
@@ -207,7 +229,7 @@ class User extends AggregateRoot
 
         // 記錄領域事件
         $this->recordEvent(new UserUpdated(
-            $this->getId(),
+            $this->id(),
             ['status' => ['old' => $this->status->value, 'new' => UserStatus::INACTIVE->value]]
         ));
     }
@@ -253,7 +275,7 @@ class User extends AggregateRoot
         $this->updatedAt = new \DateTimeImmutable();
 
         // 記錄領域事件
-        $this->recordEvent(new UserDeleted($this->getId()));
+        $this->recordEvent(new UserDeleted($this->id()));
     }
 
     /**
@@ -269,7 +291,7 @@ class User extends AggregateRoot
         $this->updatedAt = new \DateTimeImmutable();
 
         // 記錄領域事件
-        $this->recordEvent(new UserDeleted($this->getId()));
+        $this->recordEvent(new UserDeleted($this->id()));
     }
 
     /**
@@ -286,13 +308,7 @@ class User extends AggregateRoot
         }
     }
 
-    /**
-     * 檢查用戶是否可以登入
-     */
-    public function canLogin(): bool
-    {
-        return $this->status->canLogin();
-    }
+
 
     /**
      * 檢查用戶是否為活躍狀態
@@ -310,11 +326,15 @@ class User extends AggregateRoot
         return $this->emailVerifiedAt !== null;
     }
 
-    // Getters
-    public function getId(): UserId
+    /**
+     * 檢查用戶是否可以登入
+     */
+    public function canLogin(): bool
     {
-        return parent::getId();
+        return $this->status === UserStatus::ACTIVE && $this->isEmailVerified();
     }
+
+    // Getters
 
     public function getEmail(): Email
     {
@@ -371,13 +391,15 @@ class User extends AggregateRoot
         return $this->emailVerifiedAt;
     }
 
+
+
     /**
      * 轉換為陣列
      */
     public function toArray(): array
     {
         return [
-            'id' => $this->getId()->toString(),
+            'id' => $this->id()->value(),
             'email' => $this->email->toString(),
             'name' => $this->name,
             'phone' => $this->phone,
@@ -391,19 +413,5 @@ class User extends AggregateRoot
         ];
     }
 
-    /**
-     * 設置 ID（用於重建實體時）
-     */
-    public function setId($id): void
-    {
-        parent::setId($id);
-    }
 
-    /**
-     * 獲取記錄的事件
-     */
-    public function recordedEvents(): array
-    {
-        return $this->getDomainEvents();
-    }
 }

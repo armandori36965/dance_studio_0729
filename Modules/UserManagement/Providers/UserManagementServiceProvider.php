@@ -10,12 +10,14 @@ use Modules\UserManagement\Application\Commands\DeleteUserCommand;
 use Modules\UserManagement\Application\Commands\AssignRoleCommand;
 use Modules\UserManagement\Application\Queries\GetUserQuery;
 use Modules\UserManagement\Application\Queries\ListUsersQuery;
+use Modules\UserManagement\Application\Queries\GetUserStatsQuery;
 use Modules\UserManagement\Application\CommandHandlers\CreateUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\UpdateUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\DeleteUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\AssignRoleCommandHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetUserQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\ListUsersQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetUserStatsQueryHandler;
 use Modules\UserManagement\Domain\Repositories\UserRepositoryInterface;
 use Modules\UserManagement\Domain\Repositories\RoleRepositoryInterface;
 use Modules\UserManagement\Domain\Services\UserValidationService;
@@ -61,7 +63,7 @@ class UserManagementServiceProvider extends ServiceProvider
         // 註冊 Repository 綁定
         $this->app->bind(UserRepositoryInterface::class, EloquentUserRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, EloquentRoleRepository::class);
-        
+
         // 註冊 Domain Services
         $this->app->singleton(UserValidationService::class);
     }
@@ -72,7 +74,7 @@ class UserManagementServiceProvider extends ServiceProvider
     protected function registerCommandHandlers(): void
     {
         $commandBus = $this->app->make(\Modules\Shared\Application\CommandBus::class);
-        
+
         $commandBus->register(CreateUserCommand::class, CreateUserCommandHandler::class);
         $commandBus->register(UpdateUserCommand::class, UpdateUserCommandHandler::class);
         $commandBus->register(DeleteUserCommand::class, DeleteUserCommandHandler::class);
@@ -85,9 +87,10 @@ class UserManagementServiceProvider extends ServiceProvider
     protected function registerQueryHandlers(): void
     {
         $queryBus = $this->app->make(\Modules\Shared\Application\QueryBus::class);
-        
+
         $queryBus->register(GetUserQuery::class, GetUserQueryHandler::class);
         $queryBus->register(ListUsersQuery::class, ListUsersQueryHandler::class);
+        $queryBus->register(GetUserStatsQuery::class, GetUserStatsQueryHandler::class);
     }
 
     /**
@@ -166,10 +169,10 @@ class UserManagementServiceProvider extends ServiceProvider
     protected function registerMiddleware(): void
     {
         $router = $this->app['router'];
-        
+
         // 註冊用戶管理權限中間件
         $router->aliasMiddleware('usermanagement.permission', \Modules\UserManagement\Http\Middleware\UserPermissionMiddleware::class);
-        
+
         // 註冊用戶管理驗證中間件（如果需要）
         $router->aliasMiddleware('usermanagement.validation', \Modules\UserManagement\Http\Middleware\UserValidationMiddleware::class);
     }

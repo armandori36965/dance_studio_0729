@@ -10,14 +10,26 @@ use Modules\CampusManagement\Domain\ValueObjects\CampusId;
  */
 class CampusUpdated extends DomainEvent
 {
-    public function __construct(
-        public readonly CampusId $campusId
-    ) {
-        parent::__construct();
+    private CampusId $campusId;
+
+    public function __construct(CampusId $campusId)
+    {
+        parent::__construct($campusId);
+        $this->campusId = $campusId;
     }
 
-    public function getEventName(): string
+    public function getCampusId(): CampusId
     {
-        return 'campus.updated';
+        return $this->campusId;
+    }
+
+    /**
+     * 取得事件載荷
+     */
+    public function payload(): array
+    {
+        return [
+            'campus_id' => $this->campusId->value(),
+        ];
     }
 }
