@@ -45,7 +45,15 @@ class PermissionController extends BaseController
      */
     public function showModal(int $id): View
     {
-        $permission = Permission::with(['roles', 'users'])->findOrFail($id);
+        $query = new \Modules\UserManagement\Application\Queries\GetPermissionQuery(
+            new \Modules\UserManagement\Domain\ValueObjects\PermissionId($id)
+        );
+        $permission = $this->queryBus->handle($query);
+
+        if (!$permission) {
+            abort(404, '權限不存在');
+        }
+
         return view('usermanagement::permissions.show-modal', compact('permission'));
     }
 
@@ -57,15 +65,11 @@ class PermissionController extends BaseController
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $permission = Permission::findOrFail($id);
+            $command = new \Modules\UserManagement\Application\Commands\DeletePermissionCommand(
+                new \Modules\UserManagement\Domain\ValueObjects\PermissionId($id)
+            );
+            $this->commandBus->dispatch($command);
 
-            // 檢查是否有角色或用戶使用此權限
-            if ($permission->roles()->count() > 0 || $permission->users()->count() > 0) {
-                $this->notificationService->error('無法刪除權限：仍有角色或用戶使用此權限');
-                return back();
-            }
-
-            $permission->delete();
             $this->notificationService->success('權限刪除成功');
             return redirect()->route('usermanagement.permissions.index');
         } catch (\Exception $e) {
@@ -79,7 +83,8 @@ class PermissionController extends BaseController
      */
     public function apiIndex(): JsonResponse
     {
-        $permissions = Permission::withCount(['roles', 'users'])->get();
+        $query = new \Modules\UserManagement\Application\Queries\ListPermissionsQuery();
+        $permissions = $this->queryBus->handle($query);
         return response()->json(PermissionResource::collection($permissions));
     }
 
@@ -88,7 +93,15 @@ class PermissionController extends BaseController
      */
     public function apiShow(int $id): JsonResponse
     {
-        $permission = Permission::with(['roles', 'users'])->findOrFail($id);
+        $query = new \Modules\UserManagement\Application\Queries\GetPermissionQuery(
+            new \Modules\UserManagement\Domain\ValueObjects\PermissionId($id)
+        );
+        $permission = $this->queryBus->handle($query);
+
+        if (!$permission) {
+            abort(404, '權限不存在');
+        }
+
         return response()->json(new PermissionResource($permission));
     }
 

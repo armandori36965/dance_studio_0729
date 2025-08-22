@@ -30,23 +30,23 @@ Route::get('usermanagement/status', function () {
 Route::get('usermanagement', function () {
     // 使用 CQRS 查詢獲取數據
     $queryBus = app(\Modules\Shared\Application\QueryBus::class);
-    
+
     // 獲取統計數據
     $statsQuery = new \Modules\UserManagement\Application\Queries\GetUserManagementStatsQuery();
     $stats = $queryBus->handle($statsQuery);
-    
+
     // 獲取用戶數據
     $usersQuery = new \Modules\UserManagement\Application\Queries\ListUsersQuery();
     $users = $queryBus->handle($usersQuery);
-    
+
     // 獲取角色數據
     $rolesQuery = new \Modules\UserManagement\Application\Queries\ListRolesQuery();
     $roles = $queryBus->handle($rolesQuery);
-    
+
     // 獲取權限數據
     $permissionsQuery = new \Modules\UserManagement\Application\Queries\ListPermissionsQuery();
     $permissions = $queryBus->handle($permissionsQuery);
-    
+
     // 獲取最近用戶
     $recentUsersQuery = new \Modules\UserManagement\Application\Queries\GetRecentUsersQuery();
     $recentUsers = $queryBus->handle($recentUsersQuery);

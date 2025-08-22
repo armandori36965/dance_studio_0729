@@ -337,7 +337,7 @@
                                             data-phone="{{ strtolower($user->phone ?? '') }}"
                                             data-status="{{ $user->status }}"
                                             data-role="{{ $user->roles->first()->name ?? '' }}"
-                                            data-created-at="{{ $user->created_at->toISOString() }}"
+                                            data-created-at="{{ $user->created_at ? $user->created_at->toISOString() : '' }}"
                                             data-email-verified="{{ $user->email_verified_at ? '1' : '0' }}">
 
                                             <x-adminlte-card title="{{ $user->name }}" icon="fa-user" type="outline"

@@ -65,15 +65,11 @@ class RoleController extends BaseController
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $role = Role::findOrFail($id);
+            $command = new \Modules\UserManagement\Application\Commands\DeleteRoleCommand(
+                new \Modules\UserManagement\Domain\ValueObjects\RoleId($id)
+            );
+            $this->commandBus->dispatch($command);
 
-            // 檢查是否有用戶使用此角色
-            if ($role->users()->count() > 0) {
-                $this->notificationService->error('無法刪除角色：仍有用戶使用此角色');
-                return back();
-            }
-
-            $role->delete();
             $this->notificationService->success('角色刪除成功');
             return redirect()->route('usermanagement.roles.index');
         } catch (\Exception $e) {
