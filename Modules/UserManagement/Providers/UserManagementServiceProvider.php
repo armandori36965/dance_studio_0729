@@ -10,6 +10,15 @@ use Modules\UserManagement\Application\Commands\DeleteUserCommand;
 use Modules\UserManagement\Application\Commands\AssignRoleCommand;
 use Modules\UserManagement\Application\Commands\DeleteRoleCommand;
 use Modules\UserManagement\Application\Commands\DeletePermissionCommand;
+use Modules\UserManagement\Application\Commands\CreateRoleCommand;
+use Modules\UserManagement\Application\Commands\UpdateRoleCommand;
+use Modules\UserManagement\Application\Commands\AssignPermissionsToRoleCommand;
+use Modules\UserManagement\Application\Commands\CreatePermissionCommand;
+use Modules\UserManagement\Application\Commands\UpdatePermissionCommand;
+use Modules\UserManagement\Application\Commands\BatchCreatePermissionsCommand;
+use Modules\UserManagement\Application\Commands\BatchDeleteRolesCommand;
+use Modules\UserManagement\Application\Commands\BatchAssignPermissionsToRolesCommand;
+use Modules\UserManagement\Application\Commands\BatchDeletePermissionsCommand;
 use Modules\UserManagement\Application\Queries\GetUserQuery;
 use Modules\UserManagement\Application\Queries\ListUsersQuery;
 use Modules\UserManagement\Application\Queries\GetUserStatsQuery;
@@ -19,12 +28,25 @@ use Modules\UserManagement\Application\Queries\ListRolesQuery;
 use Modules\UserManagement\Application\Queries\ListPermissionsQuery;
 use Modules\UserManagement\Application\Queries\GetRoleQuery;
 use Modules\UserManagement\Application\Queries\GetPermissionQuery;
+use Modules\UserManagement\Application\Queries\GetRoleWithPermissionsQuery;
+use Modules\UserManagement\Application\Queries\GetAvailablePermissionsQuery;
+use Modules\UserManagement\Application\Queries\GetPermissionWithRolesQuery;
+use Modules\UserManagement\Application\Queries\GetModulePermissionsQuery;
 use Modules\UserManagement\Application\CommandHandlers\CreateUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\UpdateUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\DeleteUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\AssignRoleCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\DeleteRoleCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\DeletePermissionCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\CreateRoleCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\UpdateRoleCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\AssignPermissionsToRoleCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\CreatePermissionCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\UpdatePermissionCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\BatchCreatePermissionsCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\BatchDeleteRolesCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\BatchAssignPermissionsToRolesCommandHandler;
+use Modules\UserManagement\Application\CommandHandlers\BatchDeletePermissionsCommandHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetUserQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\ListUsersQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetUserStatsQueryHandler;
@@ -32,6 +54,10 @@ use Modules\UserManagement\Application\QueryHandlers\GetUserManagementStatsQuery
 use Modules\UserManagement\Application\QueryHandlers\GetRecentUsersQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetRoleQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetPermissionQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetRoleWithPermissionsQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetAvailablePermissionsQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetPermissionWithRolesQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetModulePermissionsQueryHandler;
 use Modules\UserManagement\Domain\Repositories\UserRepositoryInterface;
 use Modules\UserManagement\Domain\Repositories\RoleRepositoryInterface;
 use Modules\UserManagement\Domain\Services\UserValidationService;
@@ -95,6 +121,15 @@ class UserManagementServiceProvider extends ServiceProvider
         $commandBus->register(AssignRoleCommand::class, AssignRoleCommandHandler::class);
         $commandBus->register(DeleteRoleCommand::class, DeleteRoleCommandHandler::class);
         $commandBus->register(DeletePermissionCommand::class, DeletePermissionCommandHandler::class);
+        $commandBus->register(CreateRoleCommand::class, CreateRoleCommandHandler::class);
+        $commandBus->register(UpdateRoleCommand::class, UpdateRoleCommandHandler::class);
+        $commandBus->register(AssignPermissionsToRoleCommand::class, AssignPermissionsToRoleCommandHandler::class);
+        $commandBus->register(CreatePermissionCommand::class, CreatePermissionCommandHandler::class);
+        $commandBus->register(UpdatePermissionCommand::class, UpdatePermissionCommandHandler::class);
+        $commandBus->register(BatchCreatePermissionsCommand::class, BatchCreatePermissionsCommandHandler::class);
+        $commandBus->register(BatchDeleteRolesCommand::class, BatchDeleteRolesCommandHandler::class);
+        $commandBus->register(BatchAssignPermissionsToRolesCommand::class, BatchAssignPermissionsToRolesCommandHandler::class);
+        $commandBus->register(BatchDeletePermissionsCommand::class, BatchDeletePermissionsCommandHandler::class);
     }
 
     /**
@@ -113,6 +148,10 @@ class UserManagementServiceProvider extends ServiceProvider
         $queryBus->register(ListPermissionsQuery::class, \Modules\UserManagement\Application\QueryHandlers\ListPermissionsQueryHandler::class);
         $queryBus->register(GetRoleQuery::class, GetRoleQueryHandler::class);
         $queryBus->register(GetPermissionQuery::class, GetPermissionQueryHandler::class);
+        $queryBus->register(GetRoleWithPermissionsQuery::class, GetRoleWithPermissionsQueryHandler::class);
+        $queryBus->register(GetAvailablePermissionsQuery::class, GetAvailablePermissionsQueryHandler::class);
+        $queryBus->register(GetPermissionWithRolesQuery::class, GetPermissionWithRolesQueryHandler::class);
+        $queryBus->register(GetModulePermissionsQuery::class, GetModulePermissionsQueryHandler::class);
     }
 
     /**

@@ -57,6 +57,138 @@ class PermissionController extends BaseController
         return view('usermanagement::permissions.show-modal', compact('permission'));
     }
 
+    /**
+     * 顯示創建權限表單（彈跳視窗）
+     */
+    public function createModal(): View
+    {
+        return view('usermanagement::permissions.create-modal');
+    }
+
+    /**
+     * 顯示編輯權限表單（彈跳視窗）
+     */
+    public function editModal(int $id): View
+    {
+        $query = new \Modules\UserManagement\Application\Queries\GetPermissionQuery(
+            new \Modules\UserManagement\Domain\ValueObjects\PermissionId($id)
+        );
+        $permission = $this->queryBus->handle($query);
+
+        if (!$permission) {
+            abort(404, '權限不存在');
+        }
+
+        return view('usermanagement::permissions.edit-modal', compact('permission'));
+    }
+
+    /**
+     * 儲存新權限（彈跳視窗）
+     */
+    public function storeModal(Request $request): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:permissions,name',
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'module' => 'required|string|max:100',
+            'guard_name' => 'required|string|max:100'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\CreatePermissionCommand(
+                new \Modules\UserManagement\Domain\ValueObjects\PermissionName($request->name),
+                new \Modules\UserManagement\Domain\ValueObjects\PermissionDisplayName($request->display_name),
+                $request->description,
+                $request->module,
+                $request->guard_name
+            );
+
+            $permission = $this->commandBus->dispatch($command);
+
+            return response()->json([
+                'success' => true,
+                'message' => '權限創建成功',
+                'permission' => $permission
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '權限創建失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * 更新權限（彈跳視窗）
+     */
+    public function updateModal(Request $request, int $id): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:permissions,name,' . $id,
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'module' => 'required|string|max:100',
+            'guard_name' => 'required|string|max:100'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\UpdatePermissionCommand(
+                new \Modules\UserManagement\Domain\ValueObjects\PermissionId($id),
+                new \Modules\UserManagement\Domain\ValueObjects\PermissionName($request->name),
+                new \Modules\UserManagement\Domain\ValueObjects\PermissionDisplayName($request->display_name),
+                $request->description,
+                $request->module,
+                $request->guard_name
+            );
+
+            $permission = $this->commandBus->dispatch($command);
+
+            return response()->json([
+                'success' => true,
+                'message' => '權限更新成功',
+                'permission' => $permission
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '權限更新失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * 批量刪除權限
+     */
+    public function batchDelete(Request $request): JsonResponse
+    {
+        $request->validate([
+            'permission_ids' => 'required|array',
+            'permission_ids.*' => 'integer|exists:permissions,id'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\BatchDeletePermissionsCommand($request->permission_ids);
+            $result = $this->commandBus->dispatch($command);
+
+            $message = "成功刪除 {$result['deleted_count']} 個權限";
+            if (!empty($result['failed_permissions'])) {
+                $message .= "，{$result['failed_permissions']} 個權限刪除失敗";
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'result' => $result
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '批量刪除權限失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
 
 
     /**

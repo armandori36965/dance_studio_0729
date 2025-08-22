@@ -455,7 +455,8 @@
                                                     <p class="mb-1"><strong>用戶數量:</strong> {{ $role->users->count() }}
                                                     </p>
                                                     <p class="mb-1"><strong>創建時間:</strong>
-                                                        {{ $role->created_at ? (is_object($role->created_at) ? $role->created_at->format('Y-m-d H:i') : $role->created_at) : '未知' }}</p>
+                                                        {{ $role->created_at ? (is_object($role->created_at) ? $role->created_at->format('Y-m-d H:i') : $role->created_at) : '未知' }}
+                                                    </p>
                                                 </div>
 
                                                 <x-slot name="tools">
@@ -532,7 +533,8 @@
                                                     <p class="mb-1"><strong>角色數量:</strong>
                                                         {{ $permission->roles->count() }}</p>
                                                     <p class="mb-1"><strong>創建時間:</strong>
-                                                        {{ $permission->created_at ? (is_object($permission->created_at) ? $permission->created_at->format('Y-m-d H:i') : $permission->created_at) : '未知' }}</p>
+                                                        {{ $permission->created_at ? (is_object($permission->created_at) ? $permission->created_at->format('Y-m-d H:i') : $permission->created_at) : '未知' }}
+                                                    </p>
                                                 </div>
 
                                                 <x-slot name="tools">

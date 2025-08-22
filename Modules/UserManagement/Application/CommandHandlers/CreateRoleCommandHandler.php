@@ -3,35 +3,42 @@
 namespace Modules\UserManagement\Application\CommandHandlers;
 
 use Modules\UserManagement\Application\Commands\CreateRoleCommand;
-use Modules\UserManagement\Domain\Entities\Role;
-use Modules\UserManagement\Domain\Repositories\RoleRepositoryInterface;
-use Modules\UserManagement\Application\DTOs\RoleDTO;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 use Modules\Shared\Application\EventBus;
 
+/**
+ * 創建角色命令處理器
+ */
 class CreateRoleCommandHandler
 {
     public function __construct(
-        private readonly RoleRepositoryInterface $roleRepository,
         private readonly EventBus $eventBus
     ) {}
 
-    public function handle(CreateRoleCommand $command): RoleDTO
+    public function handle(CreateRoleCommand $command): Role
     {
-        // 創建角色實體
-        $role = Role::create(
-            $command->name,
-            $command->displayName,
-            $command->description,
-            $command->permissions
-        );
+        // 檢查角色名稱是否已存在
+        if (Role::where('name', $command->getName()->value())->exists()) {
+            throw new \InvalidArgumentException('角色名稱已存在');
+        }
 
-        // 保存角色
-        $this->roleRepository->save($role);
+        // 創建角色
+        $role = Role::create([
+            'name' => $command->getName()->value(),
+            'display_name' => $command->getDisplayName()->value(),
+            'description' => $command->getDescription(),
+        ]);
 
-        // 發送領域事件
-        $this->eventBus->dispatchAll($role->recordedEvents());
+        // 分配權限
+        if (!empty($command->getPermissionIds())) {
+            $permissions = Permission::whereIn('id', $command->getPermissionIds())->get();
+            $role->syncPermissions($permissions);
+        }
 
-        // 返回 DTO
-        return RoleDTO::fromEntity($role);
+        // 這裡可以分派領域事件
+        // $this->eventBus->dispatchAll($role->releaseEvents());
+
+        return $role;
     }
 }

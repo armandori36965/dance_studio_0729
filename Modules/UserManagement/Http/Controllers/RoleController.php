@@ -57,6 +57,179 @@ class RoleController extends BaseController
         return view('usermanagement::roles.show-modal', compact('role'));
     }
 
+    /**
+     * 顯示創建角色表單（彈跳視窗）
+     */
+    public function createModal(): View
+    {
+        $query = new \Modules\UserManagement\Application\Queries\GetAvailablePermissionsQuery();
+        $permissions = $this->queryBus->handle($query);
+
+        return view('usermanagement::roles.create-modal', compact('permissions'));
+    }
+
+    /**
+     * 顯示編輯角色表單（彈跳視窗）
+     */
+    public function editModal(int $id): View
+    {
+        $roleQuery = new \Modules\UserManagement\Application\Queries\GetRoleQuery(
+            new \Modules\UserManagement\Domain\ValueObjects\RoleId($id)
+        );
+        $role = $this->queryBus->handle($roleQuery);
+
+        if (!$role) {
+            abort(404, '角色不存在');
+        }
+
+        $permissionsQuery = new \Modules\UserManagement\Application\Queries\GetAvailablePermissionsQuery();
+        $permissions = $this->queryBus->handle($permissionsQuery);
+
+        return view('usermanagement::roles.edit-modal', compact('role', 'permissions'));
+    }
+
+    /**
+     * 儲存新角色（彈跳視窗）
+     */
+    public function storeModal(Request $request): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:roles,name',
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'permissions' => 'array',
+            'permissions.*' => 'exists:permissions,id'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\CreateRoleCommand(
+                new \Modules\UserManagement\Domain\ValueObjects\RoleName($request->name),
+                new \Modules\UserManagement\Domain\ValueObjects\RoleDisplayName($request->display_name),
+                $request->description,
+                $request->permissions ?? []
+            );
+
+            $role = $this->commandBus->dispatch($command);
+
+            return response()->json([
+                'success' => true,
+                'message' => '角色創建成功',
+                'role' => $role
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '角色創建失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * 更新角色（彈跳視窗）
+     */
+    public function updateModal(Request $request, int $id): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:roles,name,' . $id,
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'permissions' => 'array',
+            'permissions.*' => 'exists:permissions,id'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\UpdateRoleCommand(
+                new \Modules\UserManagement\Domain\ValueObjects\RoleId($id),
+                new \Modules\UserManagement\Domain\ValueObjects\RoleName($request->name),
+                new \Modules\UserManagement\Domain\ValueObjects\RoleDisplayName($request->display_name),
+                $request->description,
+                $request->permissions ?? []
+            );
+
+            $role = $this->commandBus->dispatch($command);
+
+            return response()->json([
+                'success' => true,
+                'message' => '角色更新成功',
+                'role' => $role
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '角色更新失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * 批量刪除角色
+     */
+    public function batchDelete(Request $request): JsonResponse
+    {
+        $request->validate([
+            'role_ids' => 'required|array',
+            'role_ids.*' => 'integer|exists:roles,id'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\BatchDeleteRolesCommand($request->role_ids);
+            $result = $this->commandBus->dispatch($command);
+
+            $message = "成功刪除 {$result['deleted_count']} 個角色";
+            if (!empty($result['failed_roles'])) {
+                $message .= "，{$result['failed_roles']} 個角色刪除失敗";
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'result' => $result
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '批量刪除角色失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * 批量分配權限給角色
+     */
+    public function batchAssignPermissions(Request $request): JsonResponse
+    {
+        $request->validate([
+            'role_ids' => 'required|array',
+            'role_ids.*' => 'integer|exists:roles,id',
+            'permission_ids' => 'required|array',
+            'permission_ids.*' => 'integer|exists:permissions,id'
+        ]);
+
+        try {
+            $command = new \Modules\UserManagement\Application\Commands\BatchAssignPermissionsToRolesCommand(
+                $request->role_ids,
+                $request->permission_ids
+            );
+            $result = $this->commandBus->dispatch($command);
+
+            $message = "成功為 {$result['success_count']} 個角色分配權限";
+            if (!empty($result['failed_roles'])) {
+                $message .= "，{$result['failed_roles']} 個角色分配失敗";
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'result' => $result
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => '批量分配權限失敗: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
 
 
     /**

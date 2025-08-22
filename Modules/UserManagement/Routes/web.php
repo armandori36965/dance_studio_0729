@@ -45,7 +45,7 @@ Route::get('usermanagement', function () {
         ->with('permissions')
         ->orderBy('created_at', 'desc')
         ->get();
-    
+
     // 獲取權限數據 - 直接使用 Eloquent 以支援關聯關係
     $permissions = \Spatie\Permission\Models\Permission::with('roles')
         ->orderBy('created_at', 'desc')
@@ -91,12 +91,38 @@ Route::middleware(['usermanagement.permission'])->group(function () {
         ->middleware('usermanagement.permission:usermanagement.assign_role');
 
     // 角色管理彈跳視窗路由
+    Route::get('usermanagement/roles/create/modal', [RoleController::class, 'createModal'])
+        ->name('usermanagement.roles.create-modal');
+    Route::get('usermanagement/roles/{id}/edit/modal', [RoleController::class, 'editModal'])
+        ->name('usermanagement.roles.edit-modal');
     Route::get('usermanagement/roles/{id}/show/modal', [RoleController::class, 'showModal'])
         ->name('usermanagement.roles.show-modal');
+    Route::post('usermanagement/roles/modal', [RoleController::class, 'storeModal'])
+        ->name('usermanagement.roles.store-modal');
+    Route::put('usermanagement/roles/{id}/modal', [RoleController::class, 'updateModal'])
+        ->name('usermanagement.roles.update-modal');
+
+    // 角色批量操作路由
+    Route::post('usermanagement/roles/batch/delete', [RoleController::class, 'batchDelete'])
+        ->name('usermanagement.roles.batch-delete');
+    Route::post('usermanagement/roles/batch/assign-permissions', [RoleController::class, 'batchAssignPermissions'])
+        ->name('usermanagement.roles.batch-assign-permissions');
 
     // 權限管理彈跳視窗路由
+    Route::get('usermanagement/permissions/create/modal', [PermissionController::class, 'createModal'])
+        ->name('usermanagement.permissions.create-modal');
+    Route::get('usermanagement/permissions/{id}/edit/modal', [PermissionController::class, 'editModal'])
+        ->name('usermanagement.permissions.edit-modal');
     Route::get('usermanagement/permissions/{id}/show/modal', [PermissionController::class, 'showModal'])
         ->name('usermanagement.permissions.show-modal');
+    Route::post('usermanagement/permissions/modal', [PermissionController::class, 'storeModal'])
+        ->name('usermanagement.permissions.store-modal');
+    Route::put('usermanagement/permissions/{id}/modal', [PermissionController::class, 'updateModal'])
+        ->name('usermanagement.permissions.update-modal');
+
+    // 權限批量操作路由
+    Route::post('usermanagement/permissions/batch/delete', [PermissionController::class, 'batchDelete'])
+        ->name('usermanagement.permissions.batch-delete');
 
     // 批量創建權限路由
     Route::get('usermanagement/permissions/batch/create', [PermissionController::class, 'batchCreate'])
