@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('shared::layouts.admin')
 
 @section('title', '新增課程')
 

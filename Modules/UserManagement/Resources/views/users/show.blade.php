@@ -4,24 +4,13 @@
 
 @section('content')
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>用戶詳情</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-end">
-                            <li class="breadcrumb-item"><a href="#">首頁</a></li>
-                            <li class="breadcrumb-item"><a href="{{ route('usermanagement.users.index') }}">用戶管理</a></li>
-                            <li class="breadcrumb-item active">用戶詳情</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        @section('page_title', '用戶詳情')
+@section('breadcrumb')
+    <a href="{{ route('usermanagement.users.index') }}">用戶管理</a>
+    用戶詳情
+@endsection
 
-        <section class="content">
+<section class="content">
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-md-12">

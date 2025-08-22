@@ -1,17 +1,18 @@
-@extends('adminlte::page')
+@extends('shared::layouts.admin')
 
-@section('title', '課程管理')
+@section('page_title', '課程管理')
 
-@section('content_header')
-    <div class="d-flex justify-content-between align-items-center">
+@section('breadcrumb')
+    <li class="breadcrumb-item active">課程管理</li>
+@endsection
+
+@section('content')
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>課程管理</h1>
         <a href="{{ route('coursemanagement.courses.create') }}" class="btn btn-primary">
             <i class="fas fa-plus"></i> 新增課程
         </a>
     </div>
-@stop
-
-@section('content')
     <div class="row">
         <div class="col-12">
             <div class="card">

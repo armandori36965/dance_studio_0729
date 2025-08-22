@@ -112,7 +112,7 @@ class UserManagementController extends BaseController
         try {
             $data = $request->all();
             $data['user_id'] = $id;
-            
+
             $command = UpdateUserCommand::fromArray($data);
             $user = $this->commandBus->dispatch($command);
 
@@ -217,7 +217,7 @@ class UserManagementController extends BaseController
         try {
             $data = $request->all();
             $data['user_id'] = $id;
-            
+
             $command = UpdateUserCommand::fromArray($data);
             $user = $this->commandBus->dispatch($command);
 

@@ -107,7 +107,7 @@ class RoleController extends BaseController
     public function update(Request $request, int $id): RedirectResponse
     {
         $role = Role::findOrFail($id);
-        
+
         $request->validate([
             'name' => 'required|string|max:255|unique:roles,name,' . $id,
             'display_name' => 'required|string|max:255',
@@ -145,7 +145,7 @@ class RoleController extends BaseController
     {
         try {
             $role = Role::findOrFail($id);
-            
+
             // 檢查是否有用戶使用此角色
             if ($role->users()->count() > 0) {
                 $this->notificationService->error('無法刪除角色：仍有用戶使用此角色');

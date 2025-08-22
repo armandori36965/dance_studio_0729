@@ -2,8 +2,6 @@
 
 namespace Modules\UserManagement\Domain\Repositories;
 
-use Modules\Shared\Domain\Entities\Repository;
-use Modules\Shared\Domain\Entities\Entity;
 use Modules\UserManagement\Domain\Entities\User;
 use Modules\Shared\Domain\ValueObjects\UserId;
 use Modules\UserManagement\Domain\ValueObjects\Email;
@@ -14,12 +12,12 @@ use Modules\Shared\Domain\Enums\UserStatus;
  * 用戶儲存庫介面
  * 定義用戶資料存取的契約
  */
-interface UserRepositoryInterface extends Repository
+interface UserRepositoryInterface
 {
     /**
      * 根據 ID 查找用戶
      */
-    public function findById($id): ?Entity;
+    public function findById($id): ?User;
 
     /**
      * 根據 Email 查找用戶

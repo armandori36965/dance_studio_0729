@@ -4,24 +4,13 @@
 
 @section('content')
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>生成報表</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">首頁</a></li>
-                            <li class="breadcrumb-item"><a href="{{ route('reporting.index') }}">報表管理</a></li>
-                            <li class="breadcrumb-item active">生成報表</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        @section('page_title', '生成報表')
+@section('breadcrumb')
+    <a href="{{ route('reporting.index') }}">報表管理</a>
+    生成報表
+@endsection
 
-        <section class="content">
+<section class="content">
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-md-8">

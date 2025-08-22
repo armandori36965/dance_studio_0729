@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Infrastructure\Repositories;
 use Modules\UserManagement\Domain\Repositories\UserRepositoryInterface;
 use Modules\UserManagement\Domain\Entities\User;
 use Modules\UserManagement\Infrastructure\Models\User as UserModel;
-use Modules\Shared\Domain\Entities\Entity;
+
 use Modules\Shared\Domain\ValueObjects\UserId;
 use Modules\UserManagement\Domain\ValueObjects\Email;
 use Modules\UserManagement\Domain\ValueObjects\Password;
@@ -23,11 +23,8 @@ class EloquentUserRepository implements UserRepositoryInterface
         private readonly UserModel $model
     ) {}
 
-    public function save(Entity $entity): void
+    public function save(User $entity): void
     {
-        if (!$entity instanceof User) {
-            throw new \InvalidArgumentException('實體必須是 User 類型');
-        }
 
         $data = [
             'email' => $entity->getEmail()->toString(),
@@ -44,16 +41,16 @@ class EloquentUserRepository implements UserRepositoryInterface
 
         // 檢查是否為新用戶（ID 為空或為臨時 ID）
         $userId = $entity->getId();
-        
+
         // 檢查是否為新用戶：如果 ID 為空，或者用戶不存在於資料庫中
         $isNewUser = $userId === null || !$this->exists($userId);
-        
+
         if ($isNewUser) {
             // 創建新用戶
             $data['created_at'] = $entity->getCreatedAt()->format('Y-m-d H:i:s');
-            
+
             $userModel = $this->model->create($data);
-            
+
             // 設置真實的 ID
             $entity->setId(new UserId($userModel->id));
         } else {
@@ -62,12 +59,8 @@ class EloquentUserRepository implements UserRepositoryInterface
         }
     }
 
-    public function delete(Entity $entity): void
+    public function delete(User $entity): void
     {
-        if (!$entity instanceof User) {
-            throw new \InvalidArgumentException('實體必須是 User 類型');
-        }
-
         $this->model->where('id', $entity->getId()->toString())->delete();
     }
 
@@ -76,11 +69,11 @@ class EloquentUserRepository implements UserRepositoryInterface
         return $this->model->where('id', $id instanceof UserId ? $id->toString() : $id)->exists();
     }
 
-    public function findById($id): ?Entity
+    public function findById($id): ?User
     {
         // 處理 UserId 物件或原始值
         $idValue = $id instanceof UserId ? $id->toString() : (string)$id;
-        
+
         $userModel = $this->model->find($idValue);
         if (!$userModel) {
             return null;
@@ -92,7 +85,7 @@ class EloquentUserRepository implements UserRepositoryInterface
     public function findByEmail(Email $email): ?User
     {
         $userModel = $this->model->where('email', $email->toString())->first();
-        
+
         if (!$userModel) {
             return null;
         }
@@ -202,7 +195,8 @@ class EloquentUserRepository implements UserRepositoryInterface
             'total' => $this->count(),
             'active' => $this->countByStatus(UserStatus::ACTIVE),
             'inactive' => $this->countByStatus(UserStatus::INACTIVE),
-            'deleted' => $this->countByStatus(UserStatus::DELETED),
+            'suspended' => $this->countByStatus(UserStatus::SUSPENDED),
+            'pending' => $this->countByStatus(UserStatus::PENDING),
         ];
     }
 
@@ -312,7 +306,6 @@ class EloquentUserRepository implements UserRepositoryInterface
             UserStatus::INACTIVE => 'inactive',
             UserStatus::SUSPENDED => 'suspended',
             UserStatus::PENDING => 'active', // 資料庫不支援 pending，映射為 active
-            UserStatus::DELETED => 'inactive', // 資料庫不支援 deleted，映射為 inactive
         };
     }
 

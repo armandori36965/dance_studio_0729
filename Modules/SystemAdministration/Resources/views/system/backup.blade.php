@@ -1,26 +1,15 @@
-@extends('systemadministration::layouts.master')
+@extends('shared::layouts.admin')
 
 @section('title', '系統備份')
 
 @section('content')
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>系統備份</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">首頁</a></li>
-                            <li class="breadcrumb-item active">系統備份</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        @section('page_title', '系統備份')
+@section('breadcrumb')
+    系統備份
+@endsection
 
-        <section class="content">
+<section class="content">
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-12">
@@ -243,8 +232,8 @@
                             </button>
                             ${backup.status === 'completed' ?
                                 `<button class="btn btn-sm btn-success" onclick="downloadBackup('${backup.id}')">
-                                            <i class="fas fa-download"></i>
-                                        </button>` : ''
+                                                    <i class="fas fa-download"></i>
+                                                </button>` : ''
                             }
                             <button class="btn btn-sm btn-danger" onclick="deleteBackup('${backup.id}')">
                                 <i class="fas fa-trash"></i>
@@ -361,5 +350,3 @@
         </script>
     @endpush
 @endsection
-
-

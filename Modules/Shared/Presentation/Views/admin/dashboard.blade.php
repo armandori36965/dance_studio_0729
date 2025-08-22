@@ -14,24 +14,13 @@
     </style>
 @endpush
 
-@section('content')
-    <!-- Content Header (Page header) -->
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">儀表板</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="#">首頁</a></li>
-                        <li class="breadcrumb-item active">儀表板</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
-    </div>
+@section('page_title', '儀表板')
 
+@section('breadcrumb')
+    <li class="breadcrumb-item active">儀表板</li>
+@endsection
+
+@section('content')
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
@@ -47,7 +36,8 @@
                         <div class="icon">
                             <i class="fas fa-users"></i>
                         </div>
-                        <a href="#" class="small-box-footer">更多資訊 <i class="fas fa-arrow-circle-right"></i></a>
+                        <a href="{{ route('admin.users.index') }}" class="small-box-footer">更多資訊 <i
+                                class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <!-- ./col -->
@@ -61,7 +51,8 @@
                         <div class="icon">
                             <i class="fas fa-chart-line"></i>
                         </div>
-                        <a href="#" class="small-box-footer">更多資訊 <i class="fas fa-arrow-circle-right"></i></a>
+                        <a href="{{ route('admin.attendance.index') }}" class="small-box-footer">更多資訊 <i
+                                class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <!-- ./col -->
@@ -75,7 +66,8 @@
                         <div class="icon">
                             <i class="fas fa-book"></i>
                         </div>
-                        <a href="#" class="small-box-footer">更多資訊 <i class="fas fa-arrow-circle-right"></i></a>
+                        <a href="{{ route('admin.courses.index') }}" class="small-box-footer">更多資訊 <i
+                                class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <!-- ./col -->
@@ -89,7 +81,8 @@
                         <div class="icon">
                             <i class="fas fa-dollar-sign"></i>
                         </div>
-                        <a href="#" class="small-box-footer">更多資訊 <i class="fas fa-arrow-circle-right"></i></a>
+                        <a href="{{ route('admin.financial.payments') }}" class="small-box-footer">更多資訊 <i
+                                class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <!-- ./col -->
@@ -110,26 +103,24 @@
                             <div class="card-tools">
                                 <ul class="nav nav-pills ml-auto">
                                     <li class="nav-item">
-                                        <a class="nav-link active" href="#revenue-chart" data-toggle="tab">區域</a>
+                                        <a class="nav-link active" href="#revenue-chart" data-toggle="tab">學員成長</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link" href="#sales-chart" data-toggle="tab">年齡</a>
+                                        <a class="nav-link" href="#sales-chart" data-toggle="tab">出勤趨勢</a>
                                     </li>
                                 </ul>
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="tab-content p-0">
-                                <!-- Morris chart - Sales -->
+                                <!-- 學員成長圖表 -->
                                 <div class="chart tab-pane active" id="revenue-chart"
                                     style="position: relative; height: 300px;">
                                     <canvas id="revenue-chart-canvas" height="300" style="height: 300px;"></canvas>
                                 </div>
+                                <!-- 出勤趨勢圖表 -->
                                 <div class="chart tab-pane" id="sales-chart" style="position: relative; height: 300px;">
                                     <canvas id="sales-chart-canvas" height="300" style="height: 300px;"></canvas>
-                                </div>
-                                <div class="chart tab-pane" id="line-chart" style="position: relative; height: 300px;">
-                                    <canvas id="line-chart-canvas" height="300" style="height: 300px;"></canvas>
                                 </div>
                             </div>
                         </div>
@@ -280,10 +271,75 @@
 
 @push('scripts')
     <script>
-        // 這裡可以添加儀表板相關的JavaScript
+        // 儀表板圖表初始化
         $(function() {
-            // 初始化圖表
             console.log('儀表板已載入');
+
+            // 學員成長圖表資料
+            const studentGrowthData = @json($chartData['student_growth'] ?? []);
+
+            // 出勤趨勢圖表資料
+            const attendanceTrendData = @json($chartData['attendance_trend'] ?? []);
+
+            // 初始化學員成長圖表
+            if (studentGrowthData.length > 0) {
+                const ctx = document.getElementById('revenue-chart-canvas').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: studentGrowthData.map(item => item.date),
+                        datasets: [{
+                            label: '學員數',
+                            data: studentGrowthData.map(item => item.count),
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 初始化出勤趨勢圖表
+            if (attendanceTrendData.length > 0) {
+                const ctx2 = document.getElementById('sales-chart-canvas').getContext('2d');
+                new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: attendanceTrendData.map(item => item.date),
+                        datasets: [{
+                            label: '總課程',
+                            data: attendanceTrendData.map(item => item.total),
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgb(255, 99, 132)',
+                            borderWidth: 1
+                        }, {
+                            label: '出席課程',
+                            data: attendanceTrendData.map(item => item.present),
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgb(54, 162, 235)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
         });
     </script>
 @endpush

@@ -4,12 +4,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Laravel') }} - @yield('title', '管理後台')</title>
 
-    <!-- Google 字體：Source Sans Pro -->
+    <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-    <!-- Font Awesome 圖示 -->
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/all.min.css') }}">
     <!-- Ionicons -->
     <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
@@ -20,7 +21,7 @@
     <link rel="stylesheet" href="{{ asset('plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
     <!-- JQVMap -->
     <link rel="stylesheet" href="{{ asset('plugins/jqvmap/jqvmap.min.css') }}">
-    <!-- 主題樣式 -->
+    <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('dist/css/adminlte.min.css') }}">
     <!-- overlayScrollbars -->
     <link rel="stylesheet" href="{{ asset('plugins/overlayScrollbars/css/OverlayScrollbars.min.css') }}">
@@ -34,18 +35,18 @@
     @stack('styles')
 </head>
 
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed sidebar-collapse">
     <div class="wrapper">
 
-        <!-- 載入動畫 -->
+        <!-- Preloader -->
         <div class="preloader flex-column justify-content-center align-items-center">
-            <img class="animation__shake" src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="舞蹈工作室標誌" height="60"
-                width="60">
+            <img class="animation__shake" src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="AdminLTELogo"
+                height="60" width="60">
         </div>
 
-        <!-- 導航欄 -->
+        <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
-            <!-- 左側導航連結 -->
+            <!-- Left navbar links -->
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i
@@ -59,9 +60,9 @@
                 </li>
             </ul>
 
-            <!-- 右側導航連結 -->
+            <!-- Right navbar links -->
             <ul class="navbar-nav ml-auto">
-                <!-- 導航搜尋 -->
+                <!-- Navbar Search -->
                 <li class="nav-item">
                     <a class="nav-link" data-widget="navbar-search" href="#" role="button">
                         <i class="fas fa-search"></i>
@@ -84,7 +85,7 @@
                     </div>
                 </li>
 
-                <!-- 訊息下拉選單 -->
+                <!-- Messages Dropdown Menu -->
                 <li class="nav-item dropdown">
                     <a class="nav-link" data-toggle="dropdown" href="#">
                         <i class="far fa-comments"></i>
@@ -92,9 +93,9 @@
                     </a>
                     <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
                         <a href="#" class="dropdown-item">
-                            <!-- 訊息開始 -->
+                            <!-- Message Start -->
                             <div class="media">
-                                <img src="{{ asset('dist/img/user1-128x128.jpg') }}" alt="用戶頭像"
+                                <img src="{{ asset('dist/img/user1-128x128.jpg') }}" alt="User Avatar"
                                     class="img-size-50 mr-3 img-circle">
                                 <div class="media-body">
                                     <h3 class="dropdown-item-title">
@@ -105,14 +106,49 @@
                                     <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 小時前</p>
                                 </div>
                             </div>
-                            <!-- 訊息結束 -->
+                            <!-- Message End -->
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <!-- Message Start -->
+                            <div class="media">
+                                <img src="{{ asset('dist/img/user8-128x128.jpg') }}" alt="User Avatar"
+                                    class="img-size-50 img-circle mr-3">
+                                <div class="media-body">
+                                    <h3 class="dropdown-item-title">
+                                        張老師
+                                        <span class="float-right text-sm text-muted"><i
+                                                class="fas fa-star"></i></span>
+                                    </h3>
+                                    <p class="text-sm">今天的課程安排如何？</p>
+                                    <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 小時前</p>
+                                </div>
+                            </div>
+                            <!-- Message End -->
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <!-- Message Start -->
+                            <div class="media">
+                                <img src="{{ asset('dist/img/user3-128x128.jpg') }}" alt="User Avatar"
+                                    class="img-size-50 img-circle mr-3">
+                                <div class="media-body">
+                                    <h3 class="dropdown-item-title">
+                                        李老師
+                                        <span class="float-right text-sm text-warning"><i
+                                                class="fas fa-star"></i></span>
+                                    </h3>
+                                    <p class="text-sm">下週的表演準備得如何？</p>
+                                    <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 小時前</p>
+                                </div>
+                            </div>
+                            <!-- Message End -->
                         </a>
                         <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item dropdown-footer">查看所有訊息</a>
                     </div>
                 </li>
-
-                <!-- 通知下拉選單 -->
+                <!-- Notifications Dropdown Menu -->
                 <li class="nav-item dropdown">
                     <a class="nav-link" data-toggle="dropdown" href="#">
                         <i class="far fa-bell"></i>
@@ -139,7 +175,6 @@
                         <a href="#" class="dropdown-item dropdown-footer">查看所有通知</a>
                     </div>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link" data-widget="fullscreen" href="#" role="button">
                         <i class="fas fa-expand-arrows-alt"></i>
@@ -151,33 +186,51 @@
                         <i class="fas fa-th-large"></i>
                     </a>
                 </li>
+                <!-- User Dropdown Menu -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link" data-toggle="dropdown" href="#">
+                        <i class="far fa-user"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user mr-2"></i> 個人資料
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-key mr-2"></i> 修改密碼
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" onclick="confirmLogout(); return false;">
+                            <i class="fas fa-sign-out-alt mr-2"></i> 登出系統
+                        </a>
+                    </div>
+                </li>
             </ul>
         </nav>
         <!-- /.navbar -->
 
-        <!-- 主要側邊欄容器 -->
+        <!-- Main Sidebar Container -->
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <!-- 品牌標誌 -->
+            <!-- Brand Logo -->
             <a href="{{ route('admin.dashboard') }}" class="brand-link">
-                <img src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="舞蹈工作室標誌"
+                <img src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
                     class="brand-image img-circle elevation-3" style="opacity: .8">
                 <span class="brand-text font-weight-light">舞蹈工作室管理系統</span>
             </a>
 
-            <!-- 側邊欄 -->
+            <!-- Sidebar -->
             <div class="sidebar">
-                <!-- 側邊欄用戶面板（可選） -->
+                <!-- Sidebar user panel (optional) -->
                 <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                     <div class="image">
                         <img src="{{ asset('dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2"
-                            alt="用戶頭像">
+                            alt="User Image">
                     </div>
                     <div class="info">
                         <a href="#" class="d-block">{{ auth()->user()->name ?? '管理員' }}</a>
                     </div>
                 </div>
 
-                <!-- 側邊欄搜尋表單 -->
+                <!-- SidebarSearch Form -->
                 <div class="form-inline">
                     <div class="input-group" data-widget="sidebar-search">
                         <input class="form-control form-control-sidebar" type="search" placeholder="搜尋"
@@ -190,11 +243,12 @@
                     </div>
                 </div>
 
-                <!-- 側邊欄選單 -->
+                <!-- Sidebar Menu -->
                 <nav class="mt-2">
                     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
                         data-accordion="false">
-                        <!-- 使用 .nav-icon 類別為連結添加圖示，可使用 font-awesome 或其他圖示字體庫 -->
+                        <!-- Add icons to the links using the .nav-icon class
+               with font-awesome or any other icon font library -->
                         <li class="nav-item menu-open">
                             <a href="#" class="nav-link active">
                                 <i class="nav-icon fas fa-tachometer-alt"></i>
@@ -225,74 +279,82 @@
                                 </li>
                             </ul>
                         </li>
-
+                        <!-- 業務模組選單 -->
+                        <li class="nav-header">業務管理</li>
+                        <!-- 用戶管理 -->
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-users"></i>
                                 <p>
-                                    使用者管理
-                                    <i class="fas fa-angle-left right"></i>
+                                    用戶管理
+                                    <i class="right fas fa-angle-left"></i>
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.users.index') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>用戶列表</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.users.create') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
-                                        <p>角色管理</p>
+                                        <p>新增用戶</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.permissions.index') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
-                                        <p>權限設定</p>
+                                        <p>權限管理</p>
                                     </a>
                                 </li>
                             </ul>
                         </li>
-
+                        <!-- 校區管理 -->
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-building"></i>
                                 <p>
                                     校區管理
-                                    <i class="fas fa-angle-left right"></i>
+                                    <i class="right fas fa-angle-left"></i>
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.campuses.index') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>校區列表</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.campuses.create') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
-                                        <p>教室管理</p>
+                                        <p>新增校區</p>
                                     </a>
                                 </li>
                             </ul>
                         </li>
-
+                        <!-- 課程管理 -->
                         <li class="nav-item">
                             <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-book"></i>
+                                <i class="nav-icon fas fa-chalkboard-teacher"></i>
                                 <p>
                                     課程管理
-                                    <i class="fas fa-angle-left right"></i>
+                                    <i class="right fas fa-angle-left"></i>
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.courses.index') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>課程列表</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.courses.create') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>新增課程</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -301,15 +363,130 @@
                                         <p>課程排程</p>
                                     </a>
                                 </li>
+                            </ul>
+                        </li>
+                        <!-- 出勤管理 -->
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-calendar-check"></i>
+                                <p>
+                                    出勤管理
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ route('admin.attendance.index') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
-                                        <p>教師管理</p>
+                                        <p>出勤記錄</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.attendance.mark') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>點名登記</p>
                                     </a>
                                 </li>
                             </ul>
                         </li>
-
+                        <!-- 財務管理 -->
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-dollar-sign"></i>
+                                <p>
+                                    財務管理
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.financial.index') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>財務概覽</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.financial.payments') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>付款記錄</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <!-- 報表系統 -->
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-chart-bar"></i>
+                                <p>
+                                    報表系統
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.reports.index') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>報表中心</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.reports.export', 'attendance') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>匯出報表</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <!-- 系統管理 -->
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-cogs"></i>
+                                <p>
+                                    系統管理
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.system.index') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>系統概覽</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.system.config') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>系統設定</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.system.backup') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>備份管理</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <!-- 用戶功能 -->
+                        <li class="nav-header">用戶功能</li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-user"></i>
+                                <p>個人資料</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-key"></i>
+                                <p>修改密碼</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="confirmLogout(); return false;">
+                                <i class="nav-icon fas fa-sign-out-alt"></i>
+                                <p>登出系統</p>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-calendar-check"></i>
@@ -333,7 +510,6 @@
                                 </li>
                             </ul>
                         </li>
-
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-dollar-sign"></i>
@@ -357,7 +533,6 @@
                                 </li>
                             </ul>
                         </li>
-
                         <li class="nav-header">系統功能</li>
                         <li class="nav-item">
                             <a href="#" class="nav-link">
@@ -384,9 +559,9 @@
             <!-- /.sidebar -->
         </aside>
 
-        <!-- 內容包裝器，包含頁面內容 -->
+        <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
-            <!-- 內容標題（頁面標題） -->
+            <!-- Content Header (Page header) -->
             <div class="content-header">
                 <div class="container-fluid">
                     <div class="row mb-2">
@@ -404,25 +579,25 @@
             </div>
             <!-- /.content-header -->
 
-            <!-- 主要內容 -->
+            <!-- Main content -->
             @yield('content')
             <!-- /.content -->
         </div>
         <!-- /.content-wrapper -->
+        <footer class="main-footer">
+            <strong>Copyright &copy; {{ date('Y') }} <a
+                    href="#">{{ config('app.name', 'Laravel') }}</a>.</strong>
+            All rights reserved.
+            <div class="float-right d-none d-sm-inline-block">
+                <b>Version</b> 1.0.0
+            </div>
+        </footer>
 
-        <!-- 控制側邊欄 -->
+        <!-- Control Sidebar -->
         <aside class="control-sidebar control-sidebar-dark">
-            <!-- 控制側邊欄內容 -->
+            <!-- Control sidebar content goes here -->
         </aside>
         <!-- /.control-sidebar -->
-
-        <footer class="main-footer">
-            <div class="float-right d-none d-sm-inline">
-                Version 1.0.0
-            </div>
-            <strong>Copyright &copy; {{ date('Y') }} <a
-                    href="#">{{ config('app.name', 'Laravel') }}</a>.</strong> All rights reserved.
-        </footer>
     </div>
     <!-- ./wrapper -->
 
@@ -430,7 +605,7 @@
     <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
     <!-- jQuery UI 1.11.4 -->
     <script src="{{ asset('plugins/jquery-ui/jquery-ui.min.js') }}"></script>
-    <!-- 解決 jQuery UI tooltip 與 Bootstrap tooltip 的衝突 -->
+    <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
     <script>
         $.widget.bridge('uibutton', $.ui.button)
     </script>
@@ -456,15 +631,165 @@
     <script src="{{ asset('plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>
     <!-- AdminLTE App -->
     <script src="{{ asset('dist/js/adminlte.js') }}"></script>
-    <!-- AdminLTE 示範用途 -->
+    <!-- AdminLTE for demo purposes -->
     <script src="{{ asset('dist/js/demo.js') }}"></script>
-    <!-- AdminLTE 儀表板示範（僅供示範用途） -->
-    <script src="{{ asset('dist/js/pages/dashboard.js') }}"></script>
+    <!-- AdminLTE dashboard demo (僅在需要時載入) -->
+    @if (request()->routeIs('admin.dashboard'))
+        <script src="{{ asset('dist/js/pages/dashboard.js') }}"></script>
+    @endif
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.4/dist/sweetalert2.all.min.js"></script>
 
-    @stack('scripts')
+    <!-- SweetAlert2 初始化 -->
+    <script>
+        // SweetAlert2 混入和輔助函數
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
 
+        // 成功提示
+        function showSuccess(message) {
+            Toast.fire({
+                icon: 'success',
+                title: message
+            });
+        }
+
+        // 錯誤提示
+        function showError(message) {
+            Toast.fire({
+                icon: 'error',
+                title: message
+            });
+        }
+
+        // 警告提示
+        function showWarning(message) {
+            Toast.fire({
+                icon: 'warning',
+                title: message
+            });
+        }
+
+        // 資訊提示
+        function showInfo(message) {
+            Toast.fire({
+                icon: 'info',
+                title: message
+            });
+        }
+
+        // 確認刪除
+        function confirmDelete(message = '確定要刪除嗎？') {
+            return Swal.fire({
+                title: '確認刪除',
+                text: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: '確定刪除',
+                cancelButtonText: '取消'
+            });
+        }
+    </script>
+
+    <!-- 登出功能 -->
+    <script>
+        // 登出確認函數
+        function confirmLogout() {
+            Swal.fire({
+                title: '確認登出',
+                text: '您確定要登出系統嗎？',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: '確定登出',
+                cancelButtonText: '取消'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    logout();
+                }
+            });
+        }
+
+        // 執行登出
+        function logout() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            if (!csrfToken) {
+                Swal.fire({
+                    title: '錯誤',
+                    text: '無法獲取安全令牌，請重新整理頁面後再試',
+                    icon: 'error'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: '登出中...',
+                text: '請稍候',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch('{{ route('logout') }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // 登出成功，直接跳轉到登入頁面
+                        window.location.href = '{{ route('login') }}';
+                    } else {
+                        // 登出失敗
+                        Swal.fire({
+                            title: '登出失敗',
+                            text: '請稍後再試',
+                            icon: 'error'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('登出錯誤:', error);
+                    Swal.fire({
+                        title: '登出失敗',
+                        text: '網路錯誤，請稍後再試',
+                        icon: 'error'
+                    });
+                });
+        }
+    </script>
+
+    <!-- 側邊欄 hover 功能初始化 -->
+    <script>
+        $(function() {
+            // 初始化 AdminLTE 的 PushMenu，啟用滑鼠 hover 展開功能
+            $('[data-widget="pushmenu"]').PushMenu({
+                autoCollapseSize: 992,
+                expandOnHover: true
+            });
+
+            // 調試側邊欄功能
+            console.log('側邊欄 hover 功能已初始化');
+        });
+    </script>
+
+    @stack('scripts')
 
 </body>
 

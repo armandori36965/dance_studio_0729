@@ -5,23 +5,12 @@
 @section('content')
     <div class="content-wrapper">
         <!-- 內容標題 -->
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>財務管理儀表板</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">首頁</a></li>
-                            <li class="breadcrumb-item active">財務管理</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        @section('page_title', '財務管理儀表板')
+@section('breadcrumb')
+    財務管理
+@endsection
 
-        <!-- 主要內容 -->
+<!-- 主要內容 -->
         <section class="content">
             <div class="container-fluid">
                 <!-- 財務統計卡片 -->
