@@ -37,15 +37,10 @@
         </label>
     @endif
 
-    <textarea class="{{ $textareaClass }}" 
-              id="{{ $name }}" 
-              name="{{ $name }}" 
-              rows="{{ $rows }}"
-              @if ($cols) cols="{{ $cols }}" @endif
-              placeholder="{{ $placeholder }}"
-              @if ($required) required @endif
-              @if ($readonly) readonly @endif
-              @if ($disabled) disabled @endif>{{ old($name, $value) }}</textarea>
+    <textarea class="{{ $textareaClass }}" id="{{ $name }}" name="{{ $name }}" rows="{{ $rows }}"
+        @if ($cols) cols="{{ $cols }}" @endif placeholder="{{ $placeholder }}"
+        @if ($required) required @endif @if ($readonly) readonly @endif
+        @if ($disabled) disabled @endif>{{ old($name, $value) }}</textarea>
 
     @if ($help)
         <small class="form-text text-muted">{{ $help }}</small>

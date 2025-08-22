@@ -73,8 +73,9 @@ class UserManagementController extends BaseController
      */
     public function createModal(): View
     {
-        // 獲取角色列表供表單使用
-        $roles = \Spatie\Permission\Models\Role::all();
+        // 使用 CQRS 查詢獲取角色列表
+        $rolesQuery = new \Modules\UserManagement\Application\Queries\ListRolesQuery();
+        $roles = $this->queryBus->handle($rolesQuery);
 
         return view('usermanagement::users.create-modal', compact('roles'));
     }
@@ -141,8 +142,9 @@ class UserManagementController extends BaseController
         $query = new GetUserQuery(new \Modules\Shared\Domain\ValueObjects\UserId($id));
         $user = $this->queryBus->handle($query);
 
-        // 獲取角色列表供表單使用
-        $roles = \Spatie\Permission\Models\Role::all();
+        // 使用 CQRS 查詢獲取角色列表
+        $rolesQuery = new \Modules\UserManagement\Application\Queries\ListRolesQuery();
+        $roles = $this->queryBus->handle($rolesQuery);
 
         return view('usermanagement::users.edit-modal', compact('user', 'roles'));
     }

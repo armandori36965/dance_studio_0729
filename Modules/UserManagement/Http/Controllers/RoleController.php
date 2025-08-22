@@ -45,7 +45,15 @@ class RoleController extends BaseController
      */
     public function showModal(int $id): View
     {
-        $role = Role::with('permissions', 'users')->findOrFail($id);
+        $query = new \Modules\UserManagement\Application\Queries\GetRoleQuery(
+            new \Modules\UserManagement\Domain\ValueObjects\RoleId($id)
+        );
+        $role = $this->queryBus->handle($query);
+
+        if (!$role) {
+            abort(404, '角色不存在');
+        }
+
         return view('usermanagement::roles.show-modal', compact('role'));
     }
 
@@ -79,7 +87,8 @@ class RoleController extends BaseController
      */
     public function apiIndex(): JsonResponse
     {
-        $roles = Role::withCount('users')->with('permissions')->get();
+        $query = new \Modules\UserManagement\Application\Queries\ListRolesQuery();
+        $roles = $this->queryBus->handle($query);
         return response()->json(RoleResource::collection($roles));
     }
 
@@ -88,7 +97,15 @@ class RoleController extends BaseController
      */
     public function apiShow(int $id): JsonResponse
     {
-        $role = Role::with('permissions', 'users')->findOrFail($id);
+        $query = new \Modules\UserManagement\Application\Queries\GetRoleQuery(
+            new \Modules\UserManagement\Domain\ValueObjects\RoleId($id)
+        );
+        $role = $this->queryBus->handle($query);
+
+        if (!$role) {
+            abort(404, '角色不存在');
+        }
+
         return response()->json(new RoleResource($role));
     }
 }

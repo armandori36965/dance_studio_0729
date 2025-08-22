@@ -28,48 +28,28 @@ Route::get('usermanagement/status', function () {
 
 // 模組主頁面路由 - 指向新的 index.blade.php
 Route::get('usermanagement', function () {
+    // 使用 CQRS 查詢獲取數據
+    $queryBus = app(\Modules\Shared\Application\QueryBus::class);
+    
     // 獲取統計數據
-    $stats = [
-        'total_users' => \Modules\UserManagement\Infrastructure\Models\User::count(),
-        'active_users' => \Modules\UserManagement\Infrastructure\Models\User::where('status', 'active')->count(),
-        'total_roles' => \Spatie\Permission\Models\Role::count(),
-        'total_permissions' => \Spatie\Permission\Models\Permission::count(),
-    ];
-
-    // 獲取用戶數據 - 移除 take(12) 限制，顯示所有用戶
-    $users = \Modules\UserManagement\Infrastructure\Models\User::with('roles')
-        ->orderBy('created_at', 'desc')
-        ->get();
-
-    // 獲取角色數據 - 移除 take(12) 限制，顯示所有角色
-    $roles = \Spatie\Permission\Models\Role::withCount('users')
-        ->with('permissions')
-        ->orderBy('created_at', 'desc')
-        ->get();
-
-    // 獲取權限數據 - 移除 take(12) 限制，顯示所有權限
-    $permissions = \Spatie\Permission\Models\Permission::with('roles')
-        ->orderBy('created_at', 'desc')
-        ->get();
-
-    // 獲取最近註冊的用戶（儀表板功能）
-    $recentUsers = [
-        [
-            'name' => '張三',
-            'email' => 'zhangsan@example.com',
-            'created_at' => '2024-01-15 10:30:00'
-        ],
-        [
-            'name' => '李四',
-            'email' => 'lisi@example.com',
-            'created_at' => '2024-01-14 14:20:00'
-        ],
-        [
-            'name' => '王五',
-            'email' => 'wangwu@example.com',
-            'created_at' => '2024-01-13 09:15:00'
-        ]
-    ];
+    $statsQuery = new \Modules\UserManagement\Application\Queries\GetUserManagementStatsQuery();
+    $stats = $queryBus->handle($statsQuery);
+    
+    // 獲取用戶數據
+    $usersQuery = new \Modules\UserManagement\Application\Queries\ListUsersQuery();
+    $users = $queryBus->handle($usersQuery);
+    
+    // 獲取角色數據
+    $rolesQuery = new \Modules\UserManagement\Application\Queries\ListRolesQuery();
+    $roles = $queryBus->handle($rolesQuery);
+    
+    // 獲取權限數據
+    $permissionsQuery = new \Modules\UserManagement\Application\Queries\ListPermissionsQuery();
+    $permissions = $queryBus->handle($permissionsQuery);
+    
+    // 獲取最近用戶
+    $recentUsersQuery = new \Modules\UserManagement\Application\Queries\GetRecentUsersQuery();
+    $recentUsers = $queryBus->handle($recentUsersQuery);
 
     return view('usermanagement::index', compact('stats', 'users', 'roles', 'permissions', 'recentUsers'));
 })->name('usermanagement.index');

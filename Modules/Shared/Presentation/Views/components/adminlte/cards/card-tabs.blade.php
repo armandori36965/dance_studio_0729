@@ -18,13 +18,11 @@
         <ul class="nav nav-tabs" id="{{ $id }}Tabs" role="tablist">
             @foreach ($tabs as $index => $tab)
                 <li class="nav-item">
-                    <a class="nav-link {{ $index === $activeTab ? 'active' : '' }}" 
-                       id="{{ $id }}-tab-{{ $index }}" 
-                       data-toggle="pill" 
-                       href="#{{ $id }}-content-{{ $index }}" 
-                       role="tab" 
-                       aria-controls="{{ $id }}-content-{{ $index }}" 
-                       aria-selected="{{ $index === $activeTab ? 'true' : 'false' }}">
+                    <a class="nav-link {{ $index === $activeTab ? 'active' : '' }}"
+                        id="{{ $id }}-tab-{{ $index }}" data-toggle="pill"
+                        href="#{{ $id }}-content-{{ $index }}" role="tab"
+                        aria-controls="{{ $id }}-content-{{ $index }}"
+                        aria-selected="{{ $index === $activeTab ? 'true' : 'false' }}">
                         @if (isset($tab['icon']))
                             <i class="fas {{ $tab['icon'] }}"></i>
                         @endif
@@ -38,10 +36,9 @@
     <div class="card-body {{ $bodyClass }}">
         <div class="tab-content" id="{{ $id }}TabContent">
             @foreach ($tabs as $index => $tab)
-                <div class="tab-pane fade {{ $index === $activeTab ? 'show active' : '' }}" 
-                     id="{{ $id }}-content-{{ $index }}" 
-                     role="tabpanel" 
-                     aria-labelledby="{{ $id }}-tab-{{ $index }}">
+                <div class="tab-pane fade {{ $index === $activeTab ? 'show active' : '' }}"
+                    id="{{ $id }}-content-{{ $index }}" role="tabpanel"
+                    aria-labelledby="{{ $id }}-tab-{{ $index }}">
                     {{ $tab['content'] ?? '' }}
                 </div>
             @endforeach

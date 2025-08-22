@@ -16,21 +16,16 @@
     if ($error) {
         $checkboxClass .= ' is-invalid';
     }
-    
+
     $containerClass .= $inline ? ' form-check-inline' : '';
     $isChecked = $checked || old($name) || ($value && in_array($value, (array) old($name, [])));
 @endphp
 
 <div class="{{ $containerClass }}">
     <div class="form-check">
-        <input type="checkbox" 
-               class="{{ $checkboxClass }}" 
-               id="{{ $name }}" 
-               name="{{ $name }}" 
-               value="{{ $value }}"
-               @if ($isChecked) checked @endif
-               @if ($required) required @endif
-               @if ($disabled) disabled @endif>
+        <input type="checkbox" class="{{ $checkboxClass }}" id="{{ $name }}" name="{{ $name }}"
+            value="{{ $value }}" @if ($isChecked) checked @endif
+            @if ($required) required @endif @if ($disabled) disabled @endif>
 
         <label class="form-check-label" for="{{ $name }}">
             {{ $label }}

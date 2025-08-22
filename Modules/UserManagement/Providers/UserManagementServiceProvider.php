@@ -11,6 +11,10 @@ use Modules\UserManagement\Application\Commands\AssignRoleCommand;
 use Modules\UserManagement\Application\Queries\GetUserQuery;
 use Modules\UserManagement\Application\Queries\ListUsersQuery;
 use Modules\UserManagement\Application\Queries\GetUserStatsQuery;
+use Modules\UserManagement\Application\Queries\GetUserManagementStatsQuery;
+use Modules\UserManagement\Application\Queries\GetRecentUsersQuery;
+use Modules\UserManagement\Application\Queries\ListRolesQuery;
+use Modules\UserManagement\Application\Queries\ListPermissionsQuery;
 use Modules\UserManagement\Application\CommandHandlers\CreateUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\UpdateUserCommandHandler;
 use Modules\UserManagement\Application\CommandHandlers\DeleteUserCommandHandler;
@@ -18,6 +22,9 @@ use Modules\UserManagement\Application\CommandHandlers\AssignRoleCommandHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetUserQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\ListUsersQueryHandler;
 use Modules\UserManagement\Application\QueryHandlers\GetUserStatsQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetUserManagementStatsQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetRecentUsersQueryHandler;
+use Modules\UserManagement\Application\QueryHandlers\GetRoleQueryHandler;
 use Modules\UserManagement\Domain\Repositories\UserRepositoryInterface;
 use Modules\UserManagement\Domain\Repositories\RoleRepositoryInterface;
 use Modules\UserManagement\Domain\Services\UserValidationService;
@@ -91,6 +98,11 @@ class UserManagementServiceProvider extends ServiceProvider
         $queryBus->register(GetUserQuery::class, GetUserQueryHandler::class);
         $queryBus->register(ListUsersQuery::class, ListUsersQueryHandler::class);
         $queryBus->register(GetUserStatsQuery::class, GetUserStatsQueryHandler::class);
+        $queryBus->register(GetUserManagementStatsQuery::class, GetUserManagementStatsQueryHandler::class);
+        $queryBus->register(GetRecentUsersQuery::class, GetRecentUsersQueryHandler::class);
+        $queryBus->register(ListRolesQuery::class, \Modules\UserManagement\Application\QueryHandlers\ListRolesQueryHandler::class);
+        $queryBus->register(ListPermissionsQuery::class, \Modules\UserManagement\Application\QueryHandlers\ListPermissionsQueryHandler::class);
+        $queryBus->register(\Modules\UserManagement\Application\Queries\GetRoleQuery::class, GetRoleQueryHandler::class);
     }
 
     /**
