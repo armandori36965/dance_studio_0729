@@ -35,17 +35,21 @@ Route::get('usermanagement', function () {
     $statsQuery = new \Modules\UserManagement\Application\Queries\GetUserManagementStatsQuery();
     $stats = $queryBus->handle($statsQuery);
 
-    // 獲取用戶數據
-    $usersQuery = new \Modules\UserManagement\Application\Queries\ListUsersQuery();
-    $users = $queryBus->handle($usersQuery);
+    // 獲取用戶數據 - 直接使用 Eloquent 以支援關聯關係
+    $users = \Modules\UserManagement\Infrastructure\Models\User::with('roles')
+        ->orderBy('created_at', 'desc')
+        ->get();
 
-    // 獲取角色數據
-    $rolesQuery = new \Modules\UserManagement\Application\Queries\ListRolesQuery();
-    $roles = $queryBus->handle($rolesQuery);
-
-    // 獲取權限數據
-    $permissionsQuery = new \Modules\UserManagement\Application\Queries\ListPermissionsQuery();
-    $permissions = $queryBus->handle($permissionsQuery);
+        // 獲取角色數據 - 直接使用 Eloquent 以支援關聯關係
+    $roles = \Spatie\Permission\Models\Role::withCount('users')
+        ->with('permissions')
+        ->orderBy('created_at', 'desc')
+        ->get();
+    
+    // 獲取權限數據 - 直接使用 Eloquent 以支援關聯關係
+    $permissions = \Spatie\Permission\Models\Permission::with('roles')
+        ->orderBy('created_at', 'desc')
+        ->get();
 
     // 獲取最近用戶
     $recentUsersQuery = new \Modules\UserManagement\Application\Queries\GetRecentUsersQuery();

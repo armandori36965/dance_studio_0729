@@ -337,7 +337,7 @@
                                             data-phone="{{ strtolower($user->phone ?? '') }}"
                                             data-status="{{ $user->status }}"
                                             data-role="{{ $user->roles->first()->name ?? '' }}"
-                                            data-created-at="{{ $user->created_at ? $user->created_at->toISOString() : '' }}"
+                                            data-created-at="{{ $user->created_at ? (is_object($user->created_at) ? $user->created_at->toISOString() : $user->created_at) : '' }}"
                                             data-email-verified="{{ $user->email_verified_at ? '1' : '0' }}">
 
                                             <x-adminlte-card title="{{ $user->name }}" icon="fa-user" type="outline"
@@ -374,7 +374,7 @@
                                                         {{ $user->roles->first()->display_name ?? '無角色' }}
                                                     </p>
                                                     <p class="mb-1"><strong>註冊時間:</strong>
-                                                        {{ $user->created_at->format('Y-m-d H:i') }}
+                                                        {{ $user->created_at ? (is_object($user->created_at) ? $user->created_at->format('Y-m-d H:i') : $user->created_at) : '未知' }}
                                                     </p>
                                                 </div>
 
@@ -455,7 +455,7 @@
                                                     <p class="mb-1"><strong>用戶數量:</strong> {{ $role->users->count() }}
                                                     </p>
                                                     <p class="mb-1"><strong>創建時間:</strong>
-                                                        {{ $role->created_at->format('Y-m-d H:i') }}</p>
+                                                        {{ $role->created_at ? (is_object($role->created_at) ? $role->created_at->format('Y-m-d H:i') : $role->created_at) : '未知' }}</p>
                                                 </div>
 
                                                 <x-slot name="tools">
@@ -532,7 +532,7 @@
                                                     <p class="mb-1"><strong>角色數量:</strong>
                                                         {{ $permission->roles->count() }}</p>
                                                     <p class="mb-1"><strong>創建時間:</strong>
-                                                        {{ $permission->created_at->format('Y-m-d H:i') }}</p>
+                                                        {{ $permission->created_at ? (is_object($permission->created_at) ? $permission->created_at->format('Y-m-d H:i') : $permission->created_at) : '未知' }}</p>
                                                 </div>
 
                                                 <x-slot name="tools">
